@@ -31,6 +31,7 @@ Site estático (GitHub Pages) instalado como app no celular.
 - Borda dourada com DS na aba Vaca e nos Partos, e "Danilo" na ficha aberta. Aparece para todos, sem ativação (decisão do Danilo, 22/12/2026).
 - `minhas.json` = brincos com Situação "Na fazenda" da planilha `Rebanho_Danilo` (Drive, `00_Modelos`). Atualizar a cada Prodap ou controle novo, ou quando ele avisar. Não colocar o endereço da planilha aqui.
 - Não aparece em Lotes, Prioridades, Logística, gráficos e Lactotropin.
+- Linhagem (`linhagem.js` + `linhagem.json`): `{brinco:[mãe, 1 = na fazenda / 0 = saiu, nome opcional]}`, da mesma planilha (todas as linhas, inclusive "Saiu"). Atualizar junto com `minhas.json`. Só lado materno.
 
 ## Avisos no celular (regras do Danilo)
 - Secagem: aviso na véspera e no dia. Parto previsto: aviso no dia. Lactotropin: véspera às 7h ("Amanhã (dd/mm) tem Lactotropin: aplicar em N vacas") e no dia às 6h ("Hoje tem Lactotropin: aplicar em N vacas"), rodada separada no cron 5h40 com MODO=lacto. Teste manual: campo modo = lacto. Sem nada no dia, não envia.

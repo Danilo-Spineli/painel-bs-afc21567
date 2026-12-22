@@ -7,7 +7,10 @@ Formato **maior.média.menor** (versionamento semântico), só para controle int
 
 O número `painel-vN` do `sw.js` é outra coisa: é o contador da cópia guardada no celular (sobe a cada mudança que o celular precisa baixar).
 
-**Versão atual: 1.9.3** (22/12/2026)
+**Versão atual: 1.10.0** (22/12/2026)
+
+## 1.10 · Linhagem (22/12)
+- 1.10.0 · "Linhagem ›" na linha da raça, só nas vacas do Danilo: abre painel com a linha das mães e as filhas (`linhagem.js`, `linhagem.json`).
 
 ## 1.9 · Prodap de 17/12 e marca particular (22/12)
 - 1.9.3 · Marca das vacas do Danilo aparece para todos, sem ativação (lista em `minhas.json`).
