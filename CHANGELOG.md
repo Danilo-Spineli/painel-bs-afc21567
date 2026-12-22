@@ -7,7 +7,10 @@ Formato **maior.média.menor** (versionamento semântico), só para controle int
 
 O número `painel-vN` do `sw.js` é outra coisa: é o contador da cópia guardada no celular (sobe a cada mudança que o celular precisa baixar).
 
-**Versão atual: 1.8.1** (21/11/2026)
+**Versão atual: 1.9.0** (22/12/2026)
+
+## 1.9 · Prodap de 17/12 e marca particular (22/12)
+- 1.9.0 · Reprodução com o Prodap de 17/12 (133 gestantes, 20 a secar). Prodap mais novo que o controle e diz "seca" = seca (16 vacas secaram depois de 16/11). Marca particular (`minhas.js`): borda dourada com cantinho nos quadradinhos da aba Vaca, nos Partos e na ficha aberta, só no celular que ativou.
 
 ## 1.8 · Controle de 16/11, Prodap de 21/11, cronograma Lactotropin de 18/11 (21/11)
 - 1.8.1 · "O que mudou" passa a comparar com o controle anterior (22/10), não mais com a configuração de 30/09. Linha de resumo vem de `seg_txt`.

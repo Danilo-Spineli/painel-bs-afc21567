@@ -24,6 +24,12 @@ Site estático (GitHub Pages) instalado como app no celular.
 2. Parto previsto já passou e a vaca não tem medida no último controle: ATENÇÃO (pode estar atrasada e não ter parido). Aparece no topo do Resumo da Reprodução.
 3. Não inventar critérios (ex.: limites de DEL para trocar de lote). Critérios novos vêm dele.
 4. "O que mudou" compara o controle anterior com o atual (lote de cada vaca nas folhas dos dois controles), nunca uma configuração de lotes antiga. `cfg.conf` = data do controle anterior; o resumo vai em `seg_txt` (ex.: "Ficaram no mesmo lote de 22/10: 123 vacas."). Pedido do Danilo em 21/11/2026.
+5. Prodap mais novo que o controle e diz "seca": a vaca é tratada como seca, mesmo tendo medida no último controle (`emLeite` em `reproducao.html`). Aprovado pelo Danilo em 22/12/2026.
+
+## Marca particular (`minhas.js`)
+- Só aparece no aparelho que abriu o app uma vez com `#ds=<id da planilha>`; `#ds=off` desliga. A lista vem da planilha (coluna Brinco com Situação "Na fazenda") a cada abertura com internet e fica guardada no aparelho para uso sem internet.
+- **Nunca colocar neste repositório (é público) a lista de brincos nem o id da planilha.**
+- O `sw.js` não guarda respostas de docs.google.com. Onde aparece: quadradinhos da aba Vaca, Partos e ficha. Não aparece em Lotes, Prioridades, Logística, gráficos e Lactotropin (decisão do Danilo).
 
 ## Avisos no celular (regras do Danilo)
 - Secagem: aviso na véspera e no dia. Parto previsto: aviso no dia. Lactotropin: véspera às 7h ("Amanhã (dd/mm) tem Lactotropin: aplicar em N vacas") e no dia às 6h ("Hoje tem Lactotropin: aplicar em N vacas"), rodada separada no cron 5h40 com MODO=lacto. Teste manual: campo modo = lacto. Sem nada no dia, não envia.
