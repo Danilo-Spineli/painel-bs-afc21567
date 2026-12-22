@@ -7,9 +7,10 @@ Formato **maior.média.menor** (versionamento semântico), só para controle int
 
 O número `painel-vN` do `sw.js` é outra coisa: é o contador da cópia guardada no celular (sobe a cada mudança que o celular precisa baixar).
 
-**Versão atual: 1.9.1** (22/12/2026)
+**Versão atual: 1.9.2** (22/12/2026)
 
 ## 1.9 · Prodap de 17/12 e marca particular (22/12)
+- 1.9.2 · Tela principal também usa o Prodap de 17/12 (parto, secagem, "já secou" na ficha, próximos partos). Antes só a Reprodução tinha sido atualizada. Próximos partos e secagens contam 60 dias a partir de hoje (antes, da data do controle).
 - 1.9.1 · Correção: o link de ativação da marca não funcionava com o app já aberto.
 - 1.9.0 · Reprodução com o Prodap de 17/12 (133 gestantes, 20 a secar). Prodap mais novo que o controle e diz "seca" = seca (16 vacas secaram depois de 16/11). Marca particular (`minhas.js`): borda dourada com cantinho nos quadradinhos da aba Vaca, nos Partos e na ficha aberta, só no celular que ativou.
 

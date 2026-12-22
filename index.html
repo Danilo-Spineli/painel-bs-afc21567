@@ -394,7 +394,7 @@ function drawCow(v){
   <div class="fact"><small>Noite</small><b>${fmt(c.n)}</b></div>
  </div>`;
  const sec=c.sec&&c.sec!=='-'?c.sec:null;
- const ciclo=sec&&c.parto?`<b>Seca ${sec}</b><b>Pare ${c.parto}</b>`:c.parto?`<b>Pare ${c.parto}</b><i>sem secagem prevista</i>`:sec?`<b>Seca ${sec}</b><i>não consta como gestante ${RP()}</i>`:`<b>Sem secagem prevista</b><i>não consta como gestante ${RP()}</i>`;
+ const ciclo=c.secou?`<b>Já secou</b>${c.parto?`<b>Pare ${c.parto}</b>`:''}<i>depois de ${C.at} (Prodap ${C.repro})</i>`:sec&&c.parto?`<b>Seca ${sec}</b><b>Pare ${c.parto}</b>`:c.parto?`<b>Pare ${c.parto}</b><i>sem secagem prevista</i>`:sec?`<b>Seca ${sec}</b><i>não consta como gestante ${RP()}</i>`:`<b>Sem secagem prevista</b><i>não consta como gestante ${RP()}</i>`;
  el.innerHTML+=`<div class="facts">
   <div class="fact"><small>Faixa do ${c.l}</small><b>${fmt(D.lot[c.l].lo,1)} a ${fmt(D.lot[c.l].hi,1)} L</b><i>2 de cada 3 vacas</i></div>
   <div class="fact"><small>${PRI?'Controle anterior':'Em '+C.ant}</small>${PRI?'<b>—</b><i>primeiro controle registrado</i>':ant}</div>
@@ -455,12 +455,14 @@ const porLote=(sinal,ord)=>D.L.map(l=>{const a=D.vac.filter(c=>c.l===l&&c.s===si
 document.getElementById('abaixo').innerHTML=porLote('ATENÇÃO',(a,b)=>a.tot-b.tot);
 document.getElementById('acima').innerHTML=porLote('Acima',(a,b)=>b.tot-a.tot);
 document.getElementById('repete').innerHTML=Vs(D.repetem_atencao)+'<p class="note" style="margin-top:6px">'+D.repetem_atencao.map(v=>`${v} (${byV[v]?byV[v].l:'-'})`).join(', ')+'.</p>';
-const hoje=new Date(C.data_iso+'T00:00:00');
+// controle atual: conta a partir de hoje; controle antigo: a partir da data dele
+const antigo=escolhido&&LISTA.length&&LISTA[0].id!==escolhido, hoje=antigo?new Date(C.data_iso+'T00:00:00'):new Date(new Date().setHours(0,0,0,0));
+const falta=n=>n<0?`data prevista já passou (${-n} dia${n===-1?'':'s'})`:n===0?'hoje':n===1?'amanhã':`faltam ${n} dias`;
 const sec=D.vac.filter(c=>c.sec&&c.sec!=='-').map(c=>{const[d,m,y]=c.sec.split('/').map(Number);return {...c,dias:Math.round((new Date(2000+y,m-1,d)-hoje)/864e5)}}).filter(c=>c.dias<=60).sort((a,b)=>a.dias-b.dias);
 const gs={};sec.forEach(c=>{(gs[c.sec]=gs[c.sec]||[]).push(c)});
-document.getElementById('secag').innerHTML=Object.entries(gs).map(([d,a])=>`<div><b class="l">${d} · faltam ${a[0].dias} dias</b><div>${a.map(c=>`${V(c.v)}<span class="note">${c.l.replace('Lote ','L')}</span>`).join(' ')}</div></div>`).join('');
+document.getElementById('secag').innerHTML=Object.entries(gs).map(([d,a])=>`<div><b class="l">${d} · ${falta(a[0].dias)}</b><div>${a.map(c=>`${V(c.v)}<span class="note">${c.l.replace('Lote ','L')}</span>`).join(' ')}</div></div>`).join('');
 document.querySelectorAll('.dRepro').forEach(e=>e.textContent=C.repro);
-(()=>{const ref=new Date(C.data_iso+'T00:00:00');const dd=s=>{const[d,m,y]=s.split('/').map(Number);return Math.round((new Date(y<100?2000+y:y,m-1,d)-ref)/864e5)};
+(()=>{const ref=hoje;const dd=s=>{const[d,m,y]=s.split('/').map(Number);return Math.round((new Date(y<100?2000+y:y,m-1,d)-ref)/864e5)};
  const known=v=>byV[v]||D.saidas.find(x=>x.v===v);
  const a=D.proximos_partos.filter(p=>{const k=dd(p[1]);return k>=0&&k<=60}).sort((x,y)=>dd(x[1])-dd(y[1]));
  const gp={};a.forEach(p=>{(gp[p[1]]=gp[p[1]]||[]).push(p)});
