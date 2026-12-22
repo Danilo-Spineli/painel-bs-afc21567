@@ -2,6 +2,8 @@
 // Ativar: abrir o app uma vez com #ds=<id da planilha>. Desativar: #ds=off. A lista é relida da planilha a cada abertura com internet.
 (()=>{
  const KP='ds_plan', KL='ds_lista', le=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}}, poe=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
+ // link de ativação aberto com o app já aberto: só o # muda, então recarrega para ativar
+ addEventListener('hashchange',()=>{if(/^#ds=/.test(location.hash))location.reload()});
  let novo=false;
  const m=location.hash.match(/^#ds=(off|[\w-]{30,60})$/);
  if(m){poe(KL,'');poe(KP,m[1]==='off'?'':m[1]);novo=m[1]!=='off';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
