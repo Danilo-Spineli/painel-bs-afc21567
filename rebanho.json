@@ -87,13 +87,15 @@
    "Filha do touro Luther King, filho da recordista Quartinha"
   ],
   "348": [
-   "Matriz de ótimos volumes de leite. Mãe da Pantera e da 705"
+   "Também chegou a ser a número um da fazenda, com ótimos volumes de leite",
+   "Mãe de duas campeãs da fazenda: a Pantera (430) e a 705"
   ],
   "373": [
-   "Recordista: passou dos 70 L no auge"
+   "A mais impressionante das campeãs da família 245: passou dos 70 L no auge",
+   "Geradora do ramo puro: dela vieram a 573, a 652 (primeira PC), a 753 e a 872"
   ],
   "430": [
-   "Foi a número um da fazenda no tempo dela",
+   "Foi a número um da fazenda no tempo dela, sem chegar ao leite que a 373 deu no auge",
    "Filha do touro Luther King. O nome homenageia a Pantera (36), irmã gêmea da Serena"
   ],
   "652": [
@@ -112,6 +114,16 @@
    "O 255/256 é calculado, com pai Holandês puro. O da mãe e o da avó são do Prodap",
    "Nasceu em 26/01/2026, no primeiro parto da 753. Nessa mesma lactação, a mãe deu 59,1 L no controle de 13/07, com 5 meses e meio de parida",
    "A linha vem da 373, trisavó dela, que passou dos 70 L"
+  ],
+  "705": [
+   "Campeã do controle de 05/10/2026, com 65,23 L, em 1º entre 157 vacas",
+   "Filha da 348 e irmã da Pantera (430), que também foram número um da fazenda"
+  ],
+  "846": [
+   "Filha da 705, campeã do controle de 05/10/2026"
+  ],
+  "924": [
+   "Filha da 705, campeã do controle de 05/10/2026"
   ]
  },
  "gemeas": [
@@ -182,8 +194,10 @@
    "t": "Os recordes da família 245",
    "f": "245",
    "p": [
-    "Depois do auge da Serena II, a linhagem da 245 mostrou sua força com uma sequência de vacas espetaculares. Dela veio a 348, que sustentou ótimos volumes de leite.",
-    "Os grandes picos vieram logo depois. A 373 quebrou barreiras e passou dos 70 litros no auge. Ao mesmo tempo despontou a Pantera (430), batizada em homenagem à irmã da fundadora. Filha do Luther King com a 348, juntou a herança da avó Quartinha com a da bisavó Serena e também foi a número um da fazenda em seu tempo."
+    "Depois do auge da Serena II, a linhagem da 245 mostrou sua força com uma sequência de vacas espetaculares. Dela veio a 348, que sustentou ótimos volumes de leite e também chegou a ser a número um da fazenda.",
+    "A mais impressionante de todas foi a 373. Ela quebrou barreiras, passou dos 70 litros no auge e ainda gerou o ramo puro da família: a 573, a 652, a 753 e a 872.",
+    "Também despontou a Pantera (430), batizada em homenagem à irmã da fundadora. Filha do Luther King com a 348, juntou a herança da avó Quartinha com a da bisavó Serena e foi a número um da fazenda em seu tempo, sem chegar ao leite que a 373 deu no auge.",
+    "A força continua: em 05/10/2026 a 705, filha da 348 e irmã da Pantera, liderou o controle da fazenda com 65,23 litros."
    ]
   },
   {
@@ -202,10 +216,12 @@
   "38",
   "222",
   "281",
+  "348",
   "373",
   "430",
   "625",
-  "626"
+  "626",
+  "705"
  ],
  "genetica": [
   "652",
