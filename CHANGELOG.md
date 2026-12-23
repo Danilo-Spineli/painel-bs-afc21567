@@ -7,7 +7,10 @@ Formato **maior.média.menor** (versionamento semântico), só para controle int
 
 O número `painel-vN` do `sw.js` é outra coisa: é o contador da cópia guardada no celular (sobe a cada mudança que o celular precisa baixar).
 
-**Versão atual: 1.12.1** (23/12/2026)
+**Versão atual: 1.13.0** (23/12/2026)
+
+## 1.13 · Avisos na hora e cadastro automático (23/12)
+- 1.13.0 · Relógio do Google (Apps Script v3) chama o envio; o do GitHub virou reserva. Horários: 6h Lactotropin do dia, 7h secagem e parto do dia, 12h vésperas. Um aviso por assunto. Cartão "Receba os avisos da fazenda" (Ativar / Agora não / Não quero receber) com nome; o celular se cadastra e se recadastra sozinho na aba `avisos` da planilha.
 
 ## 1.12 · Menu (23/12)
 - 1.12.1 · Média por vaca em cada controle do menu (total ÷ vacas medidas, de `controles/lista.json`).

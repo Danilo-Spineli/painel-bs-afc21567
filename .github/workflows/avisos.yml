@@ -1,20 +1,30 @@
 name: Avisos diarios
 on:
   schedule:
-    - cron: '50 9 * * *'   # 6h50 em Brasilia (o GitHub costuma atrasar alguns minutos)
-    - cron: '40 8 * * *'   # 5h40 em Brasilia: so o aviso do Lactotropin no dia da aplicacao
+    # Reserva: quem manda na hora e o relogio do Google (Apps Script). Estes so enviam se ele nao tiver mandado.
+    - cron: '30 10 * * *'  # 7h30 em Brasilia
+    - cron: '30 15 * * *'  # 12h30 em Brasilia: vesperas
+    - cron: '30 9 * * *'   # 6h30 em Brasilia: aviso do Lactotropin no dia da aplicacao
   workflow_dispatch:
     inputs:
-      teste:
-        description: 'Mandar aviso de teste agora'
-        type: boolean
-        default: true
+      origem:
+        description: 'teste = manda agora; relogio = chamada diaria do Google'
+        required: false
+        default: 'teste'
+      para:
+        description: 'So para quem tem este nome (vazio = todos)'
+        required: false
+        default: ''
+      esperar:
+        description: 'Esperar ate esta hora (hh:mm), usado pelo relogio'
+        required: false
+        default: ''
       data:
         description: 'Simular uma data (dd/mm/aaaa), so para teste'
         required: false
         default: ''
       modo:
-        description: 'normal = aviso das 7h; lacto = aviso das 6h do Lactotropin'
+        description: 'normal = 7h; lacto = 6h do Lactotropin; vespera = 12h'
         required: false
         default: 'normal'
       mensagem:
@@ -25,9 +35,14 @@ on:
         description: 'Página que abre ao tocar no recado (ex.: lactotropin.html)'
         required: false
         default: ''
+permissions:
+  contents: read
+concurrency:
+  group: avisos-${{ github.event.schedule == '30 9 * * *' && 'lacto' || github.event.schedule == '30 15 * * *' && 'vespera' || inputs.modo || 'normal' }}-${{ inputs.origem || 'reserva' }}
 jobs:
   avisar:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,10 +53,15 @@ jobs:
         env:
           VAPID_PUBLICA: BMo96EQtufIs-vg4sDDIBWDQuaDr5kEUqqvjPc8U19JUFKmJJerboaepEKSy7wzeAUgOIipC3BoAWq0dPxUgbB0
           VAPID_PRIVADA: ${{ secrets.VAPID_PRIVADA }}
-          # um celular por linha extra: crie o secret ASSINATURAS_3, _4... e acrescente aqui
+          # cadastros antigos (ate todos estarem na planilha)
           ASSINATURAS: ${{ secrets.ASSINATURAS }} ${{ secrets.ASSINATURAS_3 }} ${{ secrets.ASSINATURAS_4 }} ${{ secrets.ASSINATURAS_5 }}
           HOJE: ${{ github.event_name == 'workflow_dispatch' && inputs.data || '' }}
-          TESTE: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+          TESTE: ${{ github.event_name == 'workflow_dispatch' && inputs.origem != 'relogio' && '1' || '0' }}
+          RESERVA: ${{ github.event_name == 'schedule' && '1' || '0' }}
+          PARA: ${{ inputs.para || '' }}
+          ESPERAR: ${{ inputs.esperar || '' }}
+          URL_API: https://script.google.com/macros/s/AKfycbytyjpKrhUHOWg0bydsm9Ye-FALr2pzOIz5Ajzj2qF6KVOVixZaZQqXrBte3pcdNnMtAQ/exec
+          SENHA_AVISOS: ${{ secrets.SENHA_AVISOS }}
           MENSAGEM: ${{ github.event_name == 'workflow_dispatch' && inputs.mensagem || '' }}
           PAGINA: ${{ github.event_name == 'workflow_dispatch' && inputs.pagina || '' }}
-          MODO: ${{ github.event.schedule == '40 8 * * *' && 'lacto' || inputs.modo || 'normal' }}
+          MODO: ${{ github.event.schedule == '30 9 * * *' && 'lacto' || github.event.schedule == '30 15 * * *' && 'vespera' || inputs.modo || 'normal' }}

@@ -1,5 +1,6 @@
-// Roda todo dia no GitHub às 7h (Brasília). Monta o aviso do dia e manda para os celulares cadastrados.
-// Regras do Danilo: secagem -> aviso um dia antes e no dia; parto previsto -> aviso no dia; Lactotropin -> véspera às 7h e no dia às 6h.
+// Chamado todo dia pelo relógio do Google (Apps Script) e, de reserva, pelo do GitHub. Um aviso por assunto.
+// Regras do Danilo: secagem -> aviso um dia antes e no dia; parto previsto -> aviso no dia; Lactotropin -> véspera e no dia.
+// Horários: 6h Lactotropin do dia (MODO=lacto); 7h secagem e parto do dia (normal); 12h tudo que é de véspera (vespera).
 // Vaca que não aparece no último controle não está sendo ordenhada (é dita no aviso, não decide nada).
 const fs=require('fs'), webpush=require('web-push');
 const R=JSON.parse(fs.readFileSync('reproducao.json','utf8')), D=JSON.parse(fs.readFileSync('dados.json','utf8'));
@@ -7,37 +8,54 @@ const hoje=process.env.HOJE?(([d,m,y])=>new Date(y,m-1,d))(process.env.HOJE.spli
 const dt=s=>{const[d,m,y]=s.split('/').map(Number);return new Date(y<100?2000+y:y,m-1,d)};
 const dif=s=>Math.round((dt(s)-hoje)/864e5);
 const ord=new Set([...D.vac,...(D.sem_reg||[])].map(c=>c.v));
-const L=[];
-const secHoje=R.secar.filter(s=>dif(s.sec)===0), secAmanha=R.secar.filter(s=>dif(s.sec)===1);
+const MODO=process.env.MODO||'normal', teste=process.env.TESTE==='1', RESERVA=process.env.RESERVA==='1';
+const dia=`${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,'0')}-${String(hoje.getDate()).padStart(2,'0')}`;
 const nota=s=>ord.has(s.v)?s.v:`${s.v} (já fora do controle de ${D.cfg.at})`;
-if(secHoje.length)L.push('Secar hoje: '+secHoje.map(nota).join(', '));
-if(secAmanha.length)L.push('Secar amanhã: '+secAmanha.map(nota).join(', '));
-const parHoje=R.gestantes.filter(g=>dif(g.parto)===0);
-if(parHoje.length)L.push('Parto previsto hoje: '+parHoje.map(g=>g.v+(g.cat==='novilha'?' (novilha)':'')).join(', '));
-// Lactotropin (regra do Danilo): véspera às 7h (junto do aviso diário) e no dia às 6h (rodada separada, MODO=lacto).
-const MODO=process.env.MODO||'normal';
-let lacAviso=null;
-try{const LT=JSON.parse(fs.readFileSync('lactotropin.json','utf8'));
- LT.datas.forEach((d,i)=>{const n=LT.vacas.filter(v=>ord.has(v[0])&&v[1][i]).length;
-  if(MODO==='lacto'&&dif(d)===0){lacAviso=d;L.push(`Hoje tem Lactotropin: aplicar em ${n} vacas`)}
-  if(MODO!=='lacto'&&dif(d)===1){lacAviso=d;L.push(`Amanhã (${d.slice(0,5)}) tem Lactotropin: aplicar em ${n} vacas`)}});
-}catch(e){}
-if(MODO==='lacto')L.splice(0,L.length,...L.filter(x=>x.includes('Lactotropin')));
-// Teste manual no modo lacto sem nada hoje: manda o aviso real da próxima aplicação ("daqui N dias").
-let lacProx=false;
-if(process.env.TESTE==='1'&&MODO==='lacto'&&!L.length){try{const LT=JSON.parse(fs.readFileSync('lactotropin.json','utf8'));
- const i=LT.datas.findIndex(d=>dif(d)>0);if(i>=0){const d=LT.datas[i],n=LT.vacas.filter(v=>ord.has(v[0])&&v[1][i]).length,k=dif(d);
-  L.push(`Lactotropin daqui ${k} dia${k>1?'s':''} (${d.slice(0,5)}): aplicar em ${n} vacas`);lacAviso=d;lacProx=true}}catch(e){}}
-const teste=process.env.TESTE==='1';
-if(!L.length&&!teste){console.log('::notice::Nada para avisar hoje.');process.exit(0)}
-const dia=hoje.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'});
-const Dia=dia.charAt(0).toUpperCase()+dia.slice(1);
-const msg={title:teste&&!lacProx?'Fazenda Boa Sorte · teste':'Fazenda Boa Sorte',body:teste?(L.length?L.join('\n'):'Os avisos estão funcionando. Hoje não há secagem nem parto previsto.'):L.join('\n'),url:(lacAviso&&!secHoje.length&&!secAmanha.length&&!parHoje.length)?'lactotropin.html':'reproducao.html'+(secHoje.length||secAmanha.length?'#secagens':parHoje.length?'#partos':'')};
-// recado livre (disparo manual com o campo mensagem): manda só ele
-if(process.env.MENSAGEM){msg.title='Fazenda Boa Sorte';msg.body=process.env.MENSAGEM;msg.url=process.env.PAGINA||'./';L.splice(0,L.length,msg.body)}
-webpush.setVapidDetails('mailto:painel@users.noreply.github.com',process.env.VAPID_PUBLICA,process.env.VAPID_PRIVADA);
-const subs=(process.env.ASSINATURAS||'').split(/[\s,]+/).filter(Boolean).map(c=>JSON.parse(Buffer.from(c,'base64').toString()));
-console.log(`::notice::Aviso: ${msg.title} | ${L.length} linha(s) | ${subs.length} celular(es)`);
-Promise.allSettled(subs.map(s=>webpush.sendNotification(s,JSON.stringify(msg),{urgency:'high',TTL:43200}))).then(r=>{
- r.forEach((x,i)=>console.log(`::notice::celular ${i+1}: `+(x.status==='fulfilled'?'enviado '+x.value.statusCode:'falhou '+(x.reason&&x.reason.statusCode)+' '+String(x.reason&&x.reason.body||'').slice(0,120))));
- if(r.length&&r.every(x=>x.status!=='fulfilled'))process.exit(1)});
+// ---------- mensagens do dia (uma por assunto) ----------
+function mensagens(){
+ const M=[], T='Fazenda Boa Sorte · ';
+ if(process.env.MENSAGEM)return [{title:'Fazenda Boa Sorte',body:process.env.MENSAGEM,url:process.env.PAGINA||'./',tag:'fbs-recado'}];
+ let LT=null;try{LT=JSON.parse(fs.readFileSync('lactotropin.json','utf8'))}catch(e){}
+ const lac=(k,txt)=>LT&&LT.datas.forEach((d,i)=>{if(dif(d)!==k)return;const n=LT.vacas.filter(v=>ord.has(v[0])&&v[1][i]).length;
+  M.push({title:T+'Lactotropin',body:`${txt(d)}: aplicar em ${n} vacas`,url:'lactotropin.html',tag:'fbs-lacto'})});
+ if(MODO==='lacto'){lac(0,()=>'Hoje tem Lactotropin');return M}
+ const secHoje=R.secar.filter(s=>dif(s.sec)===0), secAmanha=R.secar.filter(s=>dif(s.sec)===1), parHoje=R.gestantes.filter(g=>dif(g.parto)===0);
+ const sec=(L,txt)=>L.length&&M.push({title:T+'Secagem',body:txt+L.map(nota).join(', '),url:'reproducao.html#secagens',tag:'fbs-secagem'});
+ if(MODO==='vespera'){sec(secAmanha,'Secar amanhã: ');lac(1,d=>`Amanhã (${d.slice(0,5)}) tem Lactotropin`);return M}
+ sec(secHoje,'Secar hoje: ');
+ if(parHoje.length)M.push({title:T+'Parto',body:'Parto previsto hoje: '+parHoje.map(g=>g.v+(g.cat==='novilha'?' (novilha)':'')).join(', '),url:'reproducao.html#partos',tag:'fbs-parto'});
+ return M;
+}
+// ---------- lista de celulares: planilha (Apps Script) + cadastros antigos dos secrets ----------
+const URL_API=process.env.URL_API, SENHA=process.env.SENHA_AVISOS;
+const api=async c=>{const r=await fetch(URL_API,{method:'POST',body:JSON.stringify({...c,senha:SENHA}),signal:AbortSignal.timeout(40000)});const j=await r.json();if(!j.ok)throw new Error('planilha: '+(j.erro||r.status));return j};
+const tenta=async(f,n=3)=>{for(let i=1;;i++)try{return await f()}catch(e){if(i>=n)throw e;await new Promise(r=>setTimeout(r,+(process.env.PAUSA||10000)))}};
+const agoraSP=()=>new Date(new Date().toLocaleString('en-US',{timeZone:'America/Sao_Paulo'}));
+(async()=>{
+ let lista=null;
+ if(SENHA&&URL_API)try{lista=await tenta(()=>api({tipo:'lista'}))}catch(e){console.log('::warning::Não li a lista da planilha ('+e.message+'); uso só os cadastros antigos.')}
+ if(RESERVA&&lista&&lista.enviados[MODO]===dia){console.log('::notice::O relógio do Google já mandou o aviso de hoje.');return}
+ const M=mensagens();
+ if(teste&&!M.length)M.push({title:'Fazenda Boa Sorte · Teste',body:'Os avisos estão funcionando. Hoje não há nada para avisar.',url:'./',tag:'fbs-teste'});
+ // celulares sem repetir (o mesmo endereço pode estar nos dois lugares)
+ const para=(process.env.PARA||'').trim().toLowerCase(), C=new Map();
+ ((lista&&lista.celulares)||[]).filter(c=>!para||c.nome.toLowerCase().startsWith(para)).forEach(c=>C.set(c.sub.endpoint,c.sub));
+ if(!para)(process.env.ASSINATURAS||'').split(/[\s,]+/).filter(Boolean).forEach(c=>{try{const s=JSON.parse(Buffer.from(c,'base64').toString());if(!C.has(s.endpoint))C.set(s.endpoint,s)}catch(e){console.log('::warning::Um cadastro antigo está ilegível.')}});
+ const subs=[...C.values()];
+ // o Google chama uns minutos antes; aqui espera dar a hora certa (no máximo 1 hora)
+ if(process.env.ESPERAR&&M.length){const[h,m]=process.env.ESPERAR.split(':').map(Number),a=agoraSP(),alvo=new Date(a);alvo.setHours(h,m,0,0);const falta=alvo-a;
+  if(falta>0&&falta<=36e5){console.log('Esperando até '+process.env.ESPERAR);await new Promise(r=>setTimeout(r,falta))}}
+ console.log(`::notice::${M.length} aviso(s) para ${subs.length} celular(es)`);
+ const ok=new Set(), mortos=new Set();
+ if(M.length&&subs.length){
+  webpush.setVapidDetails('mailto:painel@users.noreply.github.com',process.env.VAPID_PUBLICA,process.env.VAPID_PRIVADA);
+  for(const [i,s] of subs.entries()){const r=[];
+   for(const m of M){ // cada celular recebe os avisos em ordem; falha passageira tenta de novo uma vez
+    if(mortos.has(s.endpoint))break;
+    for(let t=0;t<2;t++){try{await webpush.sendNotification(s,JSON.stringify(m),{urgency:'high',TTL:43200});r.push('ok');ok.add(s.endpoint);break}
+     catch(e){const c=e&&e.statusCode;if(c===404||c===410){mortos.add(s.endpoint);r.push('expirou');break}if(t){r.push('falhou '+(c||'rede'))}else await new Promise(z=>setTimeout(z,+(process.env.PAUSA||3000)))}}}
+   console.log(`::notice::celular ${i+1}: ${r.join(', ')}`)} // sem nomes: este registro é público
+ }
+ if(lista)try{await tenta(()=>api({tipo:'resultado',ok:[...ok],mortos:[...mortos],...(teste||process.env.MENSAGEM?{}:{modo:MODO,dia})}))}catch(e){console.log('::warning::Não gravei o resultado na planilha ('+e.message+').')}
+ if(M.length&&!ok.size){console.log('::error::Nenhum celular recebeu.');process.exitCode=1}
+})();

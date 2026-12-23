@@ -34,13 +34,13 @@ Site estático (GitHub Pages) instalado como app no celular.
 - Linhagem (`linhagem.js` + `linhagem.json`): `{brinco:[mãe, 1 = na fazenda / 0 = saiu, nome opcional]}`, da mesma planilha (todas as linhas, inclusive "Saiu"). Atualizar junto com `minhas.json`. Só lado materno.
 
 ## Avisos no celular (regras do Danilo)
-- Secagem: aviso na véspera e no dia. Parto previsto: aviso no dia. Lactotropin: véspera às 7h ("Amanhã (dd/mm) tem Lactotropin: aplicar em N vacas") e no dia às 6h ("Hoje tem Lactotropin: aplicar em N vacas"), rodada separada no cron 5h40 com MODO=lacto. Teste manual: campo modo = lacto. Sem nada no dia, não envia.
-- Enviado por `.github/workflows/avisos.yml` + `avisar.js`, com prioridade alta (Samsung segura avisos normais).
-- Segredos (Settings → Secrets → Actions): `VAPID_PRIVADA`, `ASSINATURAS` (os dois primeiros celulares) e `ASSINATURAS_3`, `_4`, `_5` (um celular novo em cada; o GitHub não deixa ler um segredo salvo, então cada celular novo vai num segredo novo). Para mais de 5, acrescentar o nome em `avisos.yml`.
-- O relógio do GitHub (`schedule`) atrasa horas. Plano combinado: alarmes do Apps Script disparando o workflow (ver pendências no contexto do Drive). Até lá, disparar à mão quando o horário importar.
-- Recado livre: Run workflow com `mensagem` (texto) e `pagina` (ex.: `lactotropin.html`) manda só esse texto.
-- Teste manual: Actions → Avisos diarios → Run workflow; campo opcional "data" simula um dia (dd/mm/aaaa).
-- O toque no aviso abre a aba Secagens (ou Partos).
+- Horários: 6h Lactotropin do dia (`modo=lacto`); 7h secagem e parto previsto do dia (`normal`); 12h vésperas de secagem e de Lactotropin (`vespera`). Um aviso por assunto. Sem nada no dia, não envia.
+- Quem chama na hora: Apps Script da planilha `Lactotropin_Marcacoes` (`avisoDas6`, `avisoDas7`, `avisoDas12`), 15 a 45 min antes, com `origem=relogio` e `esperar=hh:mm`; `avisar.js` espera dar a hora. O `schedule` do `avisos.yml` (6h30, 7h30, 12h30) é reserva: só envia se a planilha disser que o relógio não mandou.
+- Celulares: aba `avisos` da planilha (nome, situação, último aviso). `avisos.js` cadastra ao ativar, confere uma vez por dia e recadastra se expirou. 404/410 no envio vira "expirou". "Não quero receber" e "Desligar" marcam "desligou".
+- Segredos do GitHub: `VAPID_PRIVADA`, `SENHA_AVISOS` (lê a lista; igual à propriedade do script) e `ASSINATURAS` (cadastros antigos, até todos estarem na planilha). Propriedades do script: `CHAVE_GITHUB` (token só com Actions deste repositório, sem validade) e `SENHA_AVISOS`. Nunca escrever os valores aqui.
+- O registro do Actions é público: não imprimir nomes nem endereços.
+- Mudar horário: Apps Script (`chamarEnvio`, `atHour`/`nearMinute`, rodar `instalarRelogio`), `cron` de reserva e textos do `avisos.js`.
+- Teste: função `testarAviso` do Apps Script (só para o nome Danilo) ou Run workflow com `para`, `data`, `modo`. Recado livre: `mensagem` e `pagina`.
 
 ## Lactotropin (aplicação)
 - Tela `lactotropin.html`, aberta pelo menu ☰. Lê `lactotropin.json` (cronograma) e o lote de cada vaca de `dados.json` (último controle). Vaca do cronograma que não está no último controle não aparece (tratada como seca).
