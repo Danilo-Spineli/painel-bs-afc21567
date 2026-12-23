@@ -52,7 +52,7 @@ Site estático (GitHub Pages) instalado como app no celular.
 ## Rebanho do Danilo (`rebanho.html`)
 Abre ao tocar e segurar o trevo. Para atualizar:
 - **Nasceu fêmea:** brinco em `minhas.json`; `[mãe, 1]` em `linhagem.json`; data em `rebanho.json` > `nasc` (a mesma data do último parto da mãe).
-- **Macho, natimorta ou perda:** `rebanho.json` > `cria` (brinco da mãe). Vale para o último parto: apagar quando ela parir de novo.
+- **Macho, natimorta ou perda:** `rebanho.json` > `cria` (brinco da mãe). Vale para o último parto: apagar quando ela parir de novo. Sem saber qual foi: `macho ou fêmea inativa`.
 - **Saiu:** tirar de `minhas.json` e pôr `0` em `linhagem.json`.
 - **Destaques:** `rebanho.json` > `torneio` (campeã de torneio), `campea` (líder de produção da fazenda no tempo dela), `genetica`, `premio`. Filha de destaque que ainda não pariu vira "em potencial" sozinha. `gemeas` e `sangue` geram as etiquetas (o sangue passa da mãe para as filhas).
 - **História:** `rebanho.json` > `hist` (por animal) e `capitulos` (aba Histórias).
