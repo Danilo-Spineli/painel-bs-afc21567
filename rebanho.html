@@ -205,12 +205,23 @@ details.read .body p{margin:0}
 .an .lt{font:700 1.4rem/1 var(--display);color:var(--accent);white-space:nowrap}.an .lt small{font:600 .85rem var(--body);color:var(--muted)}
 .an .a1 span.note{flex:1}
 .cp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.cp div{border-radius:8px;padding:5px 4px;text-align:center;background:var(--neutral-bg);color:var(--muted)}
-.cp b{display:block;font:700 1.1rem var(--display)}.cp span{font-size:.78rem}.cp .p{background:var(--up-bg)}.cp .p b{color:var(--up)}.cp .n{background:var(--warn-bg)}.cp .n b{color:var(--warn)}
+.cp b{display:block;font:700 1.1rem var(--display)}.cp span{display:block;font-size:.78rem;line-height:1.3}.cp .p{background:var(--up-bg)}.cp .p b{color:var(--up)}.cp .n{background:var(--warn-bg)}.cp .n b{color:var(--warn)}
 .sp{width:100%;height:auto;display:block}.sp text{fill:var(--muted);font:600 11px var(--body);text-anchor:middle}.sp .v{fill:var(--fg);font-size:12px}.sp path{stroke:var(--accent);stroke-width:2;fill:none}.sp circle{fill:var(--accent)}
 .an p{margin:0;font-size:.95rem;line-height:1.4}.an p i{font-style:normal;color:var(--muted)}
 .lk{font:700 .95rem var(--body);color:#a87a1f;background:none;border:0;padding:8px 0;margin:-8px 0;cursor:pointer}
 :root[data-theme="dark"] .lk{color:#d4a94e}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .lk{color:#d4a94e}}
 .cts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.cts .chip{flex:1 0 auto;padding:9px 10px;font-variant-numeric:tabular-nums}
+.rk{border-top:1px solid var(--line)}.rk summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:50px 1fr 76px;gap:3px 10px;align-items:center;padding:11px 0}.rk summary::-webkit-details-marker{display:none}
+.rk summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.rk .br{font:700 1.35rem/1 var(--display)}.rk .vl{font:700 1.15rem/1 var(--display);text-align:right;white-space:nowrap}
+.rk small{grid-column:2;color:var(--muted);font-size:.85rem}.rk .st{grid-column:3;text-align:right;white-space:nowrap;letter-spacing:1px}.rk .st i{font:normal .86rem/1 var(--body);color:var(--muted)}
+.bx{position:relative;height:14px;background:linear-gradient(var(--muted),var(--muted)) center/1px 100% no-repeat}.bx u{position:absolute;top:1px;bottom:1px}.bx .p{left:50%;background:var(--up);border-radius:0 4px 4px 0}.bx .n{right:50%;background:var(--warn);border-radius:4px 0 0 4px}
+.vl.p,.st .p,td.p,.mu .p,.lt3.p>i{color:var(--up)!important}.vl.n,.st .n,td.n,.mu .n,.lt3.n>i{color:var(--warn)!important}
+.rk>div{display:grid;gap:10px;padding:2px 0 14px}.rk .ct{margin:0;line-height:1.4}.rk table{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}.rk th{font-weight:600;color:var(--muted);font-size:.8rem}.rk th,.rk td{text-align:right;padding:6px 2px;border-bottom:1px solid var(--line)}.rk th:first-child,.rk td:first-child{text-align:left}.rk td:last-child{font-weight:700}.rk .hj{background:var(--neutral-bg)}.rk .nm td{color:var(--muted);font-weight:400!important}.rk .mtn{margin:0;font-size:.92rem}
+.rh{display:grid;grid-template-columns:1fr 1fr;margin:12px 86px 4px 60px;font-size:.8rem;color:var(--muted)}.rh span:first-child{text-align:right;padding-right:8px}.rh span:last-child{padding-left:8px}.cq{margin-top:12px}.rd{border-top:1px solid var(--line);padding-top:10px;font-size:.88rem;line-height:1.45}
+.lt3{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.lt3:first-of-type{margin-top:10px}.lt3>i{font-style:normal;color:var(--muted)}.lt3 span{color:var(--muted);font-size:.92rem}.lt3 p{margin:2px 0 0;display:flex;flex-wrap:wrap;gap:2px 14px;font:700 1.25rem/1.3 var(--display)}
+.lt3 sup{font:600 .72rem var(--body);color:var(--muted);margin-left:2px}
+.mu{display:grid;grid-template-columns:50px 1fr auto;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}.mu>b{font:700 1.2rem/1 var(--display)}.mu small{display:block;color:var(--muted);font-size:.82rem}.panel h3{font:600 .92rem var(--body);color:var(--muted);margin:12px 0 4px}
+.nv{display:block;color:var(--fg)}
 .mtn{color:var(--muted)}.mtn b{color:var(--fg);font-weight:600}
 .pe{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .tabbar{grid-template-columns:repeat(4,1fr)}
@@ -299,17 +310,18 @@ Promise.all([fx('minhas.json'),fx('linhagem.json').catch(()=>({})),fx('dados.jso
  // diferença (litros) da vaca para cada média, num controle
  const compara=(v,K)=>{const c=K.vac.find(x=>x.v===v);if(!c||c.tot==null)return null;
   const perto=c.de==null?[]:K.vac.filter(x=>x.v!==v&&x.de!=null&&Math.abs(x.de-c.de)<=DEL_PERTO).map(x=>x.tot);
-  return{del:perto.length>=5?c.tot-media(perto):null,lote:c.tot-media(K.vac.filter(x=>x.l===c.l).map(x=>x.tot)),faz:c.tot-media(K.vac.map(x=>x.tot))}};
+  const md={del:perto.length>=5?media(perto):null,lote:media(K.vac.filter(x=>x.l===c.l).map(x=>x.tot)),faz:media(K.vac.map(x=>x.tot))},d=k=>md[k]==null?null:c.tot-md[k];
+  return{tot:c.tot,del:d('del'),lote:d('lote'),faz:d('faz'),mdel:md.del,mlote:md.lote,mfaz:md.faz}};
  let P=D,at=true; // controle aberto (P) e se é o atual
  const na=(K,v)=>K.vac.find(x=>x.v===v), medidas=K=>M.filter(v=>na(K,v)), totde=K=>medidas(K).reduce((s,v)=>s+na(K,v).tot,0);
- const comp={};M.forEach(v=>{const t=CS.map(K=>compara(v,K)).filter(Boolean);comp[v]={todos:t.length?Object.fromEntries(['del','lote','faz'].map(k=>[k,media(t.map(x=>x[k]).filter(x=>x!=null))])):null}});
+ const comp={};M.forEach(v=>{const t=CS.map(K=>compara(v,K)).filter(Boolean);comp[v]={todos:t.length?Object.assign(Object.fromEntries(['tot','del','lote','faz','mdel','mlote','mfaz'].map(k=>{const a=t.map(x=>x[k]).filter(x=>x!=null);return [k,a.length?media(a):null]})),{q:t.length}):null}});
  const cmp=v=>modo==='todos'?comp[v].todos:compara(v,P);
  $('subt').textContent=`Controle de ${D.cfg.at} · Prodap de ${R.data.slice(0,5)}`;
  const ev=[];M.forEach(v=>{const s=S[v],g=G[v];if(s&&grupo(v)==='leite')ev.push([s.sec,v,'Secar']);if(g)ev.push([g.parto,v,g.cat==='novilha'?'Parto (novilha)':'Parto'])});
  ev.sort((a,b)=>toD(a[0])-toD(b[0]));
  const quando=s=>{const k=dias(s);return k<0?'data já passou':k===0?'hoje':k===1?'amanhã':`em ${k} dias`};
  const evs=a=>a.map(([d,v,o])=>`<button class="ev" data-v="${v}"><b>${v}</b><span>${o}</span><small>${curta(d)}<br>${quando(d)}</small></button>`).join('');
- let modo='todos',gr='leite';
+ let modo='todos',base='del',gr='leite';
  const linha=v=>{ // litros nos controles, com falha onde não foi medida
   const U=CS.slice(-6),p=U.map((K,i)=>{const c=K.vac.find(x=>x.v===v);return{i,at:K.cfg.at,t:c?c.tot:null}}),t=p.filter(x=>x.t!=null);if(t.length<2)return '';
   const mx=Math.max(...t.map(x=>x.t)),mn=Math.min(...t.map(x=>x.t)),X=i=>28+i*(264/(U.length-1)),Y=x=>44-(x-mn)/((mx-mn)||1)*24;
@@ -318,7 +330,7 @@ Promise.all([fx('minhas.json'),fx('linhagem.json').catch(()=>({})),fx('dados.jso
  const nome=k=>k+(F[k]&&F[k][2]?` (${F[k][2]})`:''), saiu=k=>F[k]&&F[k][1]?'':' <i>saiu</i>';
  const fam=v=>{const m=F[v]&&F[v][0],av=m&&F[m]&&F[m][0],f=Object.keys(F).filter(k=>F[k][0]===v&&F[k][1]).sort((a,b)=>a-b);
   return `<div class="pe"><p>${[m?`<i>Mãe</i> ${nome(m)}${saiu(m)}`:'',f.length?`<i>${f.length>1?'Filhas':'Filha'}</i> ${f.join(', ')}`:(av&&!C[v]?`<i>avó</i> ${nome(av)}`:'')].filter(Boolean).join(' · ')}</p>${F[v]?`<button class="lk" data-lin="${v}">Linhagem ›</button>`:''}</div>`};
- const dif=(x,t)=>x==null?`<div><b>–</b><span>${t}</span></div>`:`<div class="${x>=0?'p':'n'}"><b>${x>=0?'+':'−'}${n1(Math.abs(x))}</b><span>${t}</span></div>`;
+ const dif=(x,t,m)=>x==null?`<div><b>–</b><span>${t}</span></div>`:`<div class="${x>=0?'p':'n'}"><b>${x>=0?'+':'−'}${n1(Math.abs(x))}</b><span>${t}<br>média ${n1(m)}</span></div>`;
  // último parto e a cria: fêmea (nascida nessa data), macho, perdida ou sem registro
  const pariu=v=>C[v]||(G[v]&&G[v].partos>0)||CS.some(K=>na(K,v));
  const pelodel=v=>{const c=C[v];if(!c||c.de==null)return null;const d=toD(D.cfg.data_iso.split('-').reverse().join('/'));d.setDate(d.getDate()-c.de);return d.toLocaleDateString('pt-BR')}; // sem data no Prodap: conta pelo DEL do controle
@@ -337,7 +349,7 @@ Promise.all([fx('minhas.json'),fx('linhagem.json').catch(()=>({})),fx('dados.jso
  const idade=v=>{if(!NA[v])return '';const n=toD(NA[v]);let m=(hoje.getFullYear()-n.getFullYear())*12+hoje.getMonth()-n.getMonth();if(hoje.getDate()<n.getDate())m--;return m+(m===1?' mês':' meses')};
  const prenhe=v=>{const g=G[v],s=S[v];return `<p>${g?`<i>Prenhe</i> ${g.touro} · <i>parto</i> ${curta(g.parto)}${s&&grupo(v)==='leite'?` · <i>secar</i> ${curta(s.sec)}`:''}`:'<i>Não consta como prenhe no Prodap</i>'}</p>`};
  const caixa=(v,h)=>`<div class="an"${grupo(v)==='nova'||!C[v]&&!G[v]&&!CS.some(K=>na(K,v))?` data-lin="${v}"`:` data-v="${v}"`}>${h}</div>`;
- const topo=(v,n,d)=>`<div class="a1"><span class="br">${v}</span><span class="note">${n}</span>${d?`<span class="lt">${d}</span>`:''}</div>`;
+ const topo=(v,n,d)=>`<div class="a1"><span class="br">${v}</span><span class="note">${F[v]&&F[v][2]?`<b class="nv">${F[v][2]}</b> `:''}${n}</span>${d?`<span class="lt">${d}</span>`:''}</div>`;
  // aba Animais
  const animal=v=>{const c=C[v],g=G[v],k=grupo(v);
   if(k==='leite')return caixa(v,topo(v,`${c.l} · ${c.de!=null?'DEL '+c.de:'sem DEL'}`,c.tot!=null?n2(c.tot)+' <small>L</small>':'<small>sem registro</small>')+prenhe(v)+parto(v)+obs(v)+fam(v));
@@ -345,11 +357,18 @@ Promise.all([fx('minhas.json'),fx('linhagem.json').catch(()=>({})),fx('dados.jso
   if(k==='novilha')return caixa(v,topo(v,'novilha')+(g?`<p><i>Prenhe</i> ${g.touro} · <i>parto</i> ${curta(g.parto)} · ${quando(g.parto)}</p>`:'')+obs(v)+fam(v));
   return caixa(v,topo(v,NA[v]?idade(v):'idade a confirmar')+(NA[v]?`<p><i>Nasceu em</i> ${curta(NA[v])}</p>`:'')+obs(v)+fam(v))};
  // aba Leite
- const cartao=v=>{const c=at?C[v]:na(P,v);
-  let h=topo(v,`${c.l} · ${c.de!=null?'DEL '+c.de:'sem DEL'}`,c.tot!=null?n2(c.tot)+' <small>L</small>':'<small>sem registro</small>');
-  const x=c.tot!=null&&cmp(v);if(x)h+=`<div class="cp">${dif(x.del,'DEL parecido')}${dif(x.lote,'lote')}${dif(x.faz,'fazenda')}</div>`;
-  if(c.tot!=null)h+=`<p class="mtn">Manhã <b>${n2(c.m)}</b> · tarde <b>${n2(c.t)}</b> · noite <b>${n2(c.n)}</b></p>`;
-  return caixa(v,h+linha(v))};
+ const BN={del:'parecidas',lote:'do lote',faz:'da fazenda'}, BT={del:'as vacas de DEL parecido',lote:'a média do lote dela',faz:'a média da fazenda'};
+ const sin=(x,f=n1)=>(x>=0?'+':'−')+f(Math.abs(x)), cl=x=>x>=0?'p':'n';
+ const prim=v=>(G[v]&&G[v].partos===1)||(C[v]&&C[v].l==='Primíparas');
+ const hs=v=>CS.map(K=>{const c=na(K,v),x=compara(v,K);return{at:K.cfg.at,c,x,d:x&&x[base],m:x&&x['m'+base]}});
+ // uma linha por vaca: barra para cada lado da média, setas por controle; ao tocar, abre a conta
+ const barra=(v,mx)=>{const x=cmp(v),d=x[base],h=hs(v),c=na(P,v),tds=modo==='todos';
+  const st=h.map(q=>q.d==null?'<i>–</i>':`<i class="${cl(q.d)}">${q.d>=0?'▲':'▼'}</i>`).join(''), w=Math.max(1.5,Math.abs(d)/mx*50);
+  const q=h.filter(z=>z.d!=null), usa=tds?q:h.filter(z=>z.at===P.cfg.at), tot=media(usa.map(z=>z.c.tot)), md=media(usa.map(z=>z.m));
+  return `<details class="rk"><summary><b class="br">${v}</b><span class="bx" aria-hidden="true"><u class="${cl(d)}" style="width:${w.toFixed(1)}%"></u></span><b class="vl ${cl(d)}">${sin(d)} L</b><small>${n1(tot)} L${prim(v)?' · 1ª cria':''}${F[v]&&F[v][2]?' · '+F[v][2]:''}</small><span class="st" role="img" aria-label="${h.map(z=>z.at+' '+(z.d==null?'sem comparação':z.d>=0?'acima':'abaixo')).join(', ')}">${st}</span></summary>
+  <div><p class="ct">${tds?`Média de ${q.length} ${q.length>1?'controles':'controle'}`:'Em '+P.cfg.at}: ela <b>${n1(tot)} L</b>, ${base==='del'?'as parecidas':base==='lote'?'o lote':'a fazenda'} <b>${n1(md)} L</b>.</p>
+  <table><thead><tr><th>Controle</th><th>${base==='lote'?'Lote':'DEL'}</th><th>Ela</th><th>${{del:'Parecidas',lote:'Do lote',faz:'Fazenda'}[base]}</th><th>Diferença</th></tr></thead><tbody>${[...h].reverse().map(z=>z.c?`<tr${z.at===P.cfg.at&&!tds?' class="hj"':''}><td>${z.at}</td><td>${base==='lote'?z.c.l.replace('Lote ','L').replace('Primíparas','Prim.').replace('Pós-parto','P.parto'):z.c.de??'–'}</td><td>${n1(z.c.tot)}</td><td>${z.m==null?'–':n1(z.m)}</td><td class="${z.d==null?'':cl(z.d)}">${z.d==null?'–':sin(z.d)}</td></tr>`:`<tr class="nm"><td>${z.at}</td><td colspan="4">não foi medida</td></tr>`).join('')}</tbody></table>
+  ${c?`<p class="mtn">Em ${P.cfg.at}: manhã <b>${n1(c.m)}</b> · tarde <b>${n1(c.t)}</b> · noite <b>${n1(c.n)}</b></p>`:''}<button class="chip" data-v="${v}">Abrir a ficha dela</button></div></details>`};
  // aba Família: só ramos que ainda têm animal na fazenda
  const MS=new Set(M), filhas=v=>Object.keys(F).filter(k=>F[k][0]===v).sort((a,b)=>a-b), temviva=v=>MS.has(v)||filhas(v).some(temviva), conta=v=>(MS.has(v)?1:0)+filhas(v).reduce((n,k)=>n+conta(k),0);
  // árvore: matriarca no alto, cada geração uma linha; a mãe fica no meio das filhas
@@ -360,6 +379,7 @@ Promise.all([fx('minhas.json'),fx('linhagem.json').catch(()=>({})),fx('dados.jso
  const arvore=r=>{const N=[],W=358,kids=v=>vivas?kviva(v):filhas(v).filter(temviva).map(v=>({v}));let col=0,fundo=0;
   const poe=(v,y,pulo)=>{fundo=Math.max(fundo,y);const k=kids(v).map(c=>poe(c.v,y+1,c.pulo)),x=k.length?(k[0].x+k[k.length-1].x)/2:col++;const n={v,x,y,k,pulo};N.push(n);return n};
   if(vivas)(MS.has(r)?[{v:r}]:kviva(r)).forEach(c=>poe(c.v,0));
+  else if(!F[r][0])poe(r,0);
   else{const raiz=poe(r,1);N.push({v:F[r][0],x:raiz.x,y:0,k:[raiz]})}
   const cs=Math.min(86,W/col), off=(W-cs*col)/2+cs/2, bw=Math.min(54,cs-6), X=n=>off+n.x*cs, H=66, Y=n=>11+n.y*H;
   const lin=N.flatMap(n=>n.k.map(c=>{const m=Y(n)+36+(H-36)/2;return `<path class="lg${c.pulo?" pulo":""}" data-l="${c.v}" d="M${X(n)} ${Y(n)+36}V${m}H${X(c)}V${Y(c)}"/>`})).join('');
@@ -368,7 +388,7 @@ Promise.all([fx('minhas.json'),fx('linhagem.json').catch(()=>({})),fx('dados.jso
  // árvore geral para baixo: em pé rola de lado; no botão Girar abre em tela cheia, deitada
  const geral=rs=>{const N=[],CW=44,H=54,BH=32,kids=v=>filhas(v).filter(temviva);let col=0,fundo=0;
   const poe=(v,y)=>{fundo=Math.max(fundo,y);const k=kids(v).map(c=>poe(c,y+1)),x=k.length?(k[0].x+k[k.length-1].x)/2:col++;const n={v,x,y,k};N.push(n);return n};
-  [...new Set(rs.map(r=>F[r][0]))].forEach((m,i)=>{if(i)col+=.6;const k=rs.filter(r=>F[r][0]===m).map(r=>poe(r,1));N.push({v:m,x:(k[0].x+k[k.length-1].x)/2,y:0,k})});
+  [...new Set(rs.map(r=>F[r][0]))].forEach((m,i)=>{if(i)col+=.6;if(!m){rs.filter(r=>!F[r][0]).forEach(r=>poe(r,0));return}const k=rs.filter(r=>F[r][0]===m).map(r=>poe(r,1));N.push({v:m,x:(k[0].x+k[k.length-1].x)/2,y:0,k})});
   const W=Math.ceil(col*CW)+4, X=n=>n.x*CW+CW/2+2, Y=n=>n.y*H+11;
   const L=N.flatMap(n=>n.k.map(c=>`<path class="lg" data-l="${c.v}" d="M${X(n)} ${Y(n)+BH}V${Y(n)+BH+(H-BH)/2}H${X(c)}V${Y(c)}"/>`)).join('');
   const B=N.map(n=>{const viva=MS.has(n.v),nm=F[n.v]&&F[n.v][2],w=nm?47:39;return `<g style="--d:${n.y*45}ms" class="${viva?grupo(n.v):'fora'}"${F[n.v]?` data-a="${n.v}" tabindex="0" role="button" aria-label="${n.v}, ${viva?NG[grupo(n.v)]:'saiu'}"`:''}><rect class="tq" x="${X(n)-CW/2}" y="${Y(n)-8}" width="${CW}" height="${H-4}"/><rect x="${X(n)-w/2}" y="${Y(n)}" width="${w}" height="${BH}" rx="7"/>${estrela(n.v,X(n)+w/2,Y(n))}<text x="${X(n)}" y="${Y(n)+(nm?14:21.5)}">${n.v}</text>${nm?`<text class="nm" x="${X(n)}" y="${Y(n)+26}">${nm}</text>`:''}</g>`}).join('');
@@ -402,6 +422,17 @@ Promise.all([fx('minhas.json'),fx('linhagem.json').catch(()=>({})),fx('dados.jso
  const tl=v=>{const c=at?C[v]:na(P,v);return c.tot??-1}, ordem={leite:(a,b)=>tl(b)-tl(a),seca:(a,b)=>(G[a]?toD(G[a].parto):9e15)-(G[b]?toD(G[b].parto):9e15),novilha:(a,b)=>(G[a]?toD(G[a].parto):9e15)-(G[b]?toD(G[b].parto):9e15),nova:(a,b)=>a-b};
  const NG={leite:'Em leite',seca:'Secas',novilha:'Novilhas',nova:'Bezerras'};
  let aba='resumo';try{const h=location.hash.slice(1);aba=['resumo','animais','leite','familia'].includes(h)?h:sessionStorage.getItem('reb_aba')||'resumo'}catch(e){}
+ // o que os números dizem: quem repete e quem oscila; e o que mudou desde o controle anterior
+ const lv=a=>a.length?a.map(v=>`<b>${v}${prim(v)?'<sup>1ª</sup>':''}</b>`).join(' '):'<span class="note">nenhuma</span>';
+ const leitura=(med,A)=>{const k={s:[],o:[],n:[]};
+  med.forEach(v=>{const a=(modo==='todos'?CS:[P]).map(K=>compara(v,K)).map(x=>x&&x[base]).filter(x=>x!=null);if(!a.length)return;const u=a.filter(x=>x>=0).length;k[u===a.length?'s':u?'o':'n'].push(v)});
+  const td=modo==='todos', ln=(c,t,a,s)=>`<div class="lt3 ${c}"><i>${s}</i><div><span>${t}</span><p>${lv(a)}</p></div></div>`;
+  let h=`<div class="panel"><h2>O que os controles mostram</h2><p class="note">Contra ${BT[base]}${td?', em cada controle':', em '+P.cfg.at}</p>${ln('p',td?'Sempre acima':'Acima',k.s,'▲')}${td?ln('','Ora acima, ora abaixo',k.o,'◆'):''}${ln('n',td?'Sempre abaixo':'Abaixo',k.n,'▼')}${base!=='lote'&&med.some(prim)?`<p class="note rd">1ª = primeira cria. Aqui ela é comparada também com vacas de mais crias, que costumam dar mais leite. Para comparar as Primíparas entre si, toque em Lote.</p>`:''}</div>`;
+  if(A){const mu=med.filter(v=>na(A,v)).map(v=>[v,na(P,v).tot-na(A,v).tot,na(A,v),na(P,v)]).sort((a,b)=>a[1]-b[1]),fz=media(P.vac.filter(c=>na(A,c.v)).map(c=>c.tot-na(A,c.v).tot));
+   const li=([v,x,a,c])=>`<div class="mu"><b>${v}</b><span>${n1(a.tot)} → ${n1(c.tot)} L${a.l!==c.l?`<small>${a.l} → ${c.l}</small>`:''}</span><b class="${cl(x)}">${sin(x)} L</b></div>`;
+   const q=mu.filter(m=>m[1]<0).slice(0,3),s=mu.filter(m=>m[1]>0).slice(-3).reverse();
+   h+=`<div class="panel"><h2>O que mudou de ${A.cfg.at} para ${P.cfg.at}</h2><p class="note">Na fazenda, as mesmas vacas ${fz<0?'caíram':'subiram'} ${n1(Math.abs(fz))} L em média.</p>${q.length?`<h3>Maiores quedas</h3>${q.map(li).join('')}`:''}${s.length?`<h3>Maiores altas</h3>${s.map(li).join('')}`:''}</div>`}
+  return h};
  const kpi=(t,b,i)=>`<div class="kpi"><small>${t}</small><b>${b}</b><i>${i}</i></div>`;
  const T={
   resumo(){const med=medidas(D),tot=totde(D),ftot=D.vac.reduce((x,c)=>x+c.tot,0);
@@ -415,9 +446,12 @@ Promise.all([fx('minhas.json'),fx('linhagem.json').catch(()=>({})),fx('dados.jso
    const semreg=at?GR.leite.filter(v=>!med.includes(v)):[], ac=k=>{const a=med.map(v=>{const x=cmp(v);return x&&x[k]}).filter(x=>x!=null);return `<b>${a.filter(x=>x>=0).length} <small>de ${a.length}</small></b>`}, antes=t=>A?`<br>${A.cfg.at}: ${t}`:'';
    return `<div class="cts" role="group" aria-label="Controle">${[...CS].reverse().map(K=>`<button class="chip" data-c="${K.cfg.data_iso}" aria-pressed="${K===P}">${K.cfg.at}</button>`).join('')}</div>
    <div class="kpis">${kpi('Média por vaca',med.length?n2(tot/med.length)+' L':'-',`fazenda: ${n2(ftot/P.vac.length)} L${antes(A&&medidas(A).length?n2(totde(A)/medidas(A).length)+' L':'-')}`)}${kpi('Leite do dia',n2(tot)+' L',`${med.length} vacas · ${n1(tot/ftot*100)}% da fazenda${antes(A?`${n2(totde(A))} L, ${medidas(A).length} vacas`:'')}`)}</div>
-   <div class="panel"><h2>Acima da média</h2><div class="seg"><button data-m="todos" aria-pressed="${modo==='todos'}">Todos os controles</button><button data-m="este" aria-pressed="${modo!=='todos'}">Só ${d}</button></div><div class="acima"><div>${ac('del')}<span>que as de DEL parecido</span></div><div>${ac('lote')}<span>que a média do lote</span></div><div>${ac('faz')}<span>que a média da fazenda</span></div></div></div>
-   <div class="stack" id="lst"><p class="note">Litros por dia a mais (verde) ou a menos (vermelho) que cada média, ${modo==='todos'?`na média dos ${CS.length} controles (só os em que ela foi medida)`:'no controle de '+d}. DEL parecido = vacas da fazenda com até ${DEL_PERTO} dias de diferença.${semreg.length?` Sem registro completo: ${semreg.join(', ')}.`:''}</p>${[...med].sort(ordem.leite).map(cartao).join('')}</div>`},
-  familia(){const mt=r=>F[r][0]==='38', rs=raizes.sort((a,b)=>mt(b)-mt(a)||conta(b)-conta(a)), ds=rs.filter(mt), nd=ds.reduce((n,r)=>n+conta(r),0);if(!rs.includes(fam1))fam1=rs[0];
+   ${leitura(med,A)}
+   <div class="panel"><h2>Vaca por vaca</h2><div class="seg"><button data-m="todos" aria-pressed="${modo==='todos'}">Média dos ${CS.length} controles</button><button data-m="este" aria-pressed="${modo!=='todos'}">Só ${d}</button></div>
+   <p class="note cq">Comparar com</p><div class="seg tres" style="margin-top:4px">${[['del','DEL parecido'],['lote','Lote'],['faz','Fazenda']].map(([k,n])=>`<button data-b="${k}" aria-pressed="${base===k}">${n}</button>`).join('')}</div>
+   ${(()=>{const s=med.filter(v=>cmp(v)&&cmp(v)[base]!=null).sort((a,b)=>cmp(b)[base]-cmp(a)[base]),mx=Math.max(...s.map(v=>Math.abs(cmp(v)[base]))),f=[...med.filter(v=>!s.includes(v)).map(v=>v+' (sem DEL)'),...semreg.map(v=>v+` (registro incompleto em ${d})`)];
+    return `<div class="rh"><span>abaixo</span><span>acima</span></div><div id="lst">${s.map(v=>barra(v,mx)).join('')}</div><p class="note rd">Toque na vaca para ver a conta. As setas são os controles, de ${CS[0].cfg.at} a ${D.cfg.at}: ▲ acima, ▼ abaixo, – sem comparação.${base==='del'?` DEL parecido = até ${DEL_PERTO} dias de diferença, com as vacas da fazenda toda.`:''}${f.length?` Fora da lista: ${f.join(', ')}.`:''}</p>`})()}</div>`},
+  familia(){const mt=r=>F[r][0]==='38', rs=raizes.sort((a,b)=>mt(b)-mt(a)||a-b), ds=rs.filter(mt), nd=ds.reduce((n,r)=>n+conta(r),0);if(!rs.includes(fam1))fam1=rs[0];
    const troca=`<div class="seg tres" style="margin-top:0"><button data-p="" aria-pressed="${!vista}">Árvore geral</button><button data-p="1" aria-pressed="${porfam}">Por famílias</button><button data-p="h" aria-pressed="${vista==='h'}">Histórias</button></div>`;
    if(vista==='h')return troca+CP.map((c,i)=>`<details class="cap"${i?'':' open'}><summary><i>${i+1}</i>${c.t}</summary><div>${c.p.map(p=>`<p>${p}</p>`).join('')}${c.f?`<button class="chip" data-ir="${c.f}">Ver a família na árvore</button>`:''}</div></details>`).join('');
    return (porfam?`${troca}<div class="fams"><div class="din" style="grid-column:span ${ds.length}">Matriarca Serena (38) · ${nd} animais</div>${rs.length>ds.length?`<div class="din fora" style="grid-column:span ${rs.length-ds.length}"></div>`:""}${rs.map(r=>`<button class="chip" data-f="${r}" aria-pressed="${r===fam1}"><b>${r}</b>${F[r][2]||'&nbsp;'}</button>`).join('')}</div>
@@ -427,15 +461,16 @@ Promise.all([fx('minhas.json'),fx('linhagem.json').catch(()=>({})),fx('dados.jso
  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{aba=b.dataset.t;try{sessionStorage.setItem('reb_aba',aba)}catch(e){}desenha();scrollTo({top:0})});
  desenha();
  $('tela').onkeydown=e=>{const a=e.target.closest('[data-a]');if(a&&(e.key==='Enter'||e.key===' ')){e.preventDefault();acende(a.dataset.a)}};
- $('tela').onclick=e=>{if(e.target.closest('.hs'))return;const a=e.target.closest('[data-a]');if(a){acende(foco===a.dataset.a?null:a.dataset.a);return}if(foco&&aba==='familia'&&!e.target.closest('[data-f],[data-v2],[data-p],[data-giro]')){acende(null);return}
+ $('tela').onclick=e=>{if(e.target.closest('.hs')||e.target.closest('.rk summary'))return;const a=e.target.closest('[data-a]');if(a){acende(foco===a.dataset.a?null:a.dataset.a);return}if(foco&&aba==='familia'&&!e.target.closest('[data-f],[data-v2],[data-p],[data-giro]')){acende(null);return}
   const l=e.target.closest('.lk,[data-lin]');if(l&&window.abreLinhagem){window.abreLinhagem(l.dataset.lin);return}
-  const c=e.target.closest('[data-c]');if(c){P=CS.find(K=>K.cfg.data_iso===c.dataset.c);at=P===D;if(!at)modo='este';else modo='todos';desenha();scrollTo({top:0});return}
+  const c=e.target.closest('[data-c]');if(c){P=CS.find(K=>K.cfg.data_iso===c.dataset.c);at=P===D;modo=at?'todos':'este';desenha();scrollTo({top:0});return}
   const ir=e.target.closest('[data-ir]');if(ir){fam1=ir.dataset.ir;vista='1';porfam=true;vivas=false;foco=null;desenha();scrollTo({top:0});return}
   if(e.target.closest('[data-giro]')){abreGiro();return}
   const pf=e.target.closest('[data-p]');if(pf){vista=pf.dataset.p;porfam=vista==='1';foco=null;desenha();return}
   const w=e.target.closest('[data-v2]');if(w){vivas=!!w.dataset.v2;foco=null;desenha();return}
   const f=e.target.closest('[data-f]');if(f){fam1=f.dataset.f;foco=null;desenha();return}
   const m=e.target.closest('[data-m]');if(m){modo=m.dataset.m;desenha();return}
+  const bs=e.target.closest('[data-b]');if(bs){base=bs.dataset.b;desenha();return}
   const g=e.target.closest('[data-g]');if(g){gr=g.dataset.g;desenha();return}
   const v=e.target.closest('[data-v]');if(v)window.abreFicha(v.dataset.v)};
  // em leite medida: ficha do controle; as outras: ficha da Reprodução
