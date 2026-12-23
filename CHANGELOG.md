@@ -8,12 +8,13 @@ Formato **maior.média.menor** (versionamento semântico), só para controle int
 
 O número `painel-vN` do `sw.js` é outra coisa: é o contador da cópia guardada no celular (sobe a cada mudança que o celular precisa baixar).
 
-**Versão atual: 2.4.1** (23/12/2026)
+**Versão atual: 2.4.2** (23/12/2026)
 
 Ideia para depois: o rebanho (bezerras, novilhas e famílias) para a fazenda toda.
 
 ## 2.0 · Rebanho do Danilo (23/12)
 O app nasceu como controle de leite e foi juntando Reprodução (1.1), Lactotropin (1.4), avisos (1.3 e 1.13) e linhagem (1.10). Com o rebanho, que pela primeira vez traz bezerras, partos e famílias, deixa de ser só de leite.
+- 2.4.2 · 281: o recorde de duas ordenhas é definitivo, porque a fazenda passou a três.
 - 2.4.1 · Recordes sem ambiguidade: 281 em duas ordenhas (62 L) e 626 em três (91,15 kg). História da 505: filha da 417, que era filha do Quincas (Alta), Girolando 5/8.
 - 2.4.0 · Sangue na ficha de cada animal: o do Prodap; bezerra e novilha sem registro pela mãe (pai sempre Holandês PO); e 14 que já saíram pela conta de trás para frente. A ficha avisa quando é calculado. Pendências: 762 (Prodap 27/32 com Gir, mãe 668 com 31/32 sem Gir), que afeta a 903; e 895 (falta o da 520).
 - 2.3.1 · Campeãs da fazenda: entram a 348 e a 705 (líder do controle de 05/10/2026, 65,23 L); 846 e 924, filhas da 705, viram destaque em potencial. Histórias da 348, 373 (geradora do ramo puro), 430 e 705, e capítulo da família 245.
