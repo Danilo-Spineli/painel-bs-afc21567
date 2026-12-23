@@ -263,7 +263,7 @@ details.read .body p{margin:0}
 .bal p{margin:0;font-size:.95rem;line-height:1.4}.bal p i{font-style:normal;color:var(--muted)}.bal .a1{display:flex;align-items:baseline;gap:10px}.bal .a1 .br{font:700 1.6rem/1 var(--display)}.bal .a1 .note{flex:1}
 .bal .bt{display:flex;gap:8px}.bal button{font:700 .95rem var(--body);padding:10px 14px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}.bal .bt button{flex:1}.bal .bt .pri{background:var(--accent);border-color:var(--accent);color:var(--surface)}.bal .x{padding:6px 11px}
 .tabbar .ico{height:26px;display:grid;place-items:center}
-.filt{display:flex;gap:8px;margin:10px 0 4px}.filt .chip{padding:7px 14px;font-size:.92rem}
+.filt{display:flex;gap:8px;margin:10px 0 4px}.filt .chip{padding:7px 12px;font-size:.92rem}
 .leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem;color:var(--muted);margin-top:8px}.leg i{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:5px;vertical-align:-2px;border:1.5px solid}
 .fams{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.din{font:700 .92rem var(--body);color:#a87a1f;border-bottom:2px solid #a87a1f;padding-bottom:4px;text-align:center}.din.fora{border:0}
 :root[data-theme="dark"] .din{color:#d4a94e}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .din{color:#d4a94e}}
@@ -362,41 +362,48 @@ Promise.all([fx('minhas.json'),fx('linhagem.json').catch(()=>({})),fx('dados.jso
  const prim=v=>(G[v]&&G[v].partos===1)||(C[v]&&C[v].l==='Primíparas');
  const hs=v=>CS.map(K=>{const c=na(K,v),x=compara(v,K);return{at:K.cfg.at,c,x,d:x&&x[base],m:x&&x['m'+base]}});
  // uma linha por vaca: barra para cada lado da média, setas por controle; ao tocar, abre a conta
- const barra=(v,mx)=>{const x=cmp(v),d=x[base],h=hs(v),c=na(P,v),tds=modo==='todos';
-  const st=h.map(q=>q.d==null?'<i>–</i>':`<i class="${cl(q.d)}">${q.d>=0?'▲':'▼'}</i>`).join(''), w=Math.max(1.5,Math.abs(d)/mx*50);
-  const q=h.filter(z=>z.d!=null), usa=tds?q:h.filter(z=>z.at===P.cfg.at), tot=media(usa.map(z=>z.c.tot)), md=media(usa.map(z=>z.m));
-  return `<details class="rk"><summary><b class="br">${v}</b><span class="bx" aria-hidden="true"><u class="${cl(d)}" style="width:${w.toFixed(1)}%"></u></span><b class="vl ${cl(d)}">${sin(d)} L</b><small>${n1(tot)} L${prim(v)?' · 1ª cria':''}${F[v]&&F[v][2]?' · '+F[v][2]:''}</small><span class="st" role="img" aria-label="${h.map(z=>z.at+' '+(z.d==null?'sem comparação':z.d>=0?'acima':'abaixo')).join(', ')}">${st}</span></summary>
-  <div><p class="ct">${tds?`Média de ${q.length} ${q.length>1?'controles':'controle'}`:'Em '+P.cfg.at}: ela <b>${n1(tot)} L</b>, ${base==='del'?'as parecidas':base==='lote'?'o lote':'a fazenda'} <b>${n1(md)} L</b>.</p>
-  <table><thead><tr><th>Controle</th><th>${base==='lote'?'Lote':'DEL'}</th><th>Ela</th><th>${{del:'Parecidas',lote:'Do lote',faz:'Fazenda'}[base]}</th><th>Diferença</th></tr></thead><tbody>${[...h].reverse().map(z=>z.c?`<tr${z.at===P.cfg.at&&!tds?' class="hj"':''}><td>${z.at}</td><td>${base==='lote'?z.c.l.replace('Lote ','L').replace('Primíparas','Prim.').replace('Pós-parto','P.parto'):z.c.de??'–'}</td><td>${n1(z.c.tot)}</td><td>${z.m==null?'–':n1(z.m)}</td><td class="${z.d==null?'':cl(z.d)}">${z.d==null?'–':sin(z.d)}</td></tr>`:`<tr class="nm"><td>${z.at}</td><td colspan="4">não foi medida</td></tr>`).join('')}</tbody></table>
+ // por que a vaca fica sem comparação ('' = pode comparar)
+ const NC=X.nao_compara||{}, porque=v=>{if(NC[v])return 'não comparar: '+NC[v];const n=hs(v).filter(z=>z.d!=null).length;
+  if(modo!=='todos')return !na(P,v)?'registro incompleto':cmp(v)[base]==null?'sem DEL':'';return !n?'sem DEL':n<2?'só um controle':''};
+ const FR={'sem DEL':'Falta a data do parto dela para comparar por DEL. Em Lote e Fazenda ela aparece.','só um controle':'Só um controle para comparar. É pouco para dizer se ela está acima ou abaixo.'};
+ const barra=(v,mx)=>{const pq=porque(v),x=cmp(v),d=pq?null:x[base],h=hs(v),c=na(P,v),tds=modo==='todos';
+  const st=h.map(q=>q.d==null?'<i>–</i>':`<i class="${cl(q.d)}">${q.d>=0?'▲':'▼'}</i>`).join(''), w=Math.max(1.5,Math.abs(d||0)/mx*50);
+  const q=h.filter(z=>z.d!=null), usa=tds?q:h.filter(z=>z.at===P.cfg.at), tot=media((d==null?h.filter(z=>z.c&&(tds||z.at===P.cfg.at)):usa).map(z=>z.c.tot)), md=media(usa.map(z=>z.m));
+  return `<details class="rk"><summary><b class="br">${v}</b><span class="bx" aria-hidden="true">${d==null?'':`<u class="${cl(d)}" style="width:${w.toFixed(1)}%"></u>`}</span>${d==null?'<b class="vl note">–</b>':`<b class="vl ${cl(d)}">${sin(d)} L</b>`}<small>${tot==null?'registro incompleto':n1(tot)+' L'}${grupo(v)==='seca'?' · seca':''}${pq&&tot!=null?' · '+pq:''}${prim(v)?' · 1ª cria':''}${F[v]&&F[v][2]?' · '+F[v][2]:''}</small><span class="st" role="img" aria-label="${h.map(z=>z.at+' '+(z.d==null?'sem comparação':z.d>=0?'acima':'abaixo')).join(', ')}">${st}</span></summary>
+  <div><p class="ct">${pq?(FR[pq]||(NC[v]?`Fora da comparação: ela ${NC[v]}.`:`Em ${P.cfg.at} faltou medir um turno, então não dá para comparar.`)):`${tds?`Média de ${q.length} ${q.length>1?'controles':'controle'}`:'Em '+P.cfg.at}: ela <b>${n1(tot)} L</b>, ${base==='del'?'as parecidas':base==='lote'?'o lote':'a fazenda'} <b>${n1(md)} L</b>.`}</p>
+  <table><thead><tr><th>Controle</th><th>${base==='lote'?'Lote':'DEL'}</th><th>Ela</th><th>${{del:'Parecidas',lote:'Do lote',faz:'Fazenda'}[base]}</th><th>Diferença</th></tr></thead><tbody>${[...h].reverse().map(z=>z.c?`<tr${z.at===P.cfg.at&&!tds?' class="hj"':''}><td>${z.at}</td><td>${base==='lote'?z.c.l.replace('Lote ','L').replace('Primíparas','Prim.').replace('Pós-parto','P.parto'):z.c.de??'–'}</td><td>${n1(z.c.tot)}</td><td>${z.m==null?'–':n1(z.m)}</td><td class="${z.d==null?'':cl(z.d)}">${z.d==null?'–':sin(z.d)}</td></tr>`:`<tr class="nm"><td>${z.at}</td><td colspan="4">${z.at===D.cfg.at&&(D.sem_reg||[]).some(c=>c.v===v)?'registro incompleto':'não foi medida'}</td></tr>`).join('')}</tbody></table>
   ${c?`<p class="mtn">Em ${P.cfg.at}: manhã <b>${n1(c.m)}</b> · tarde <b>${n1(c.t)}</b> · noite <b>${n1(c.n)}</b></p>`:''}<button class="chip" data-v="${v}">Abrir a ficha dela</button></div></details>`};
  // aba Família: só ramos que ainda têm animal na fazenda
- const MS=new Set(M), filhas=v=>Object.keys(F).filter(k=>F[k][0]===v).sort((a,b)=>a-b), temviva=v=>MS.has(v)||filhas(v).some(temviva), conta=v=>(MS.has(v)?1:0)+filhas(v).reduce((n,k)=>n+conta(k),0);
+ const MS=new Set(M), nb=v=>+v||0, filhas=v=>Object.keys(F).filter(k=>F[k][0]===v).sort((a,b)=>nb(a)-nb(b)), temviva=v=>MS.has(v)||filhas(v).some(temviva), conta=v=>(MS.has(v)?1:0)+filhas(v).reduce((n,k)=>n+conta(k),0);
  // árvore: matriarca no alto, cada geração uma linha; a mãe fica no meio das filhas
  // só vivas: tira quem saiu; se sobrar viva abaixo de uma que saiu, liga na ancestral viva mais próxima (tracejado)
- let vivas=false;
+ // Completa: esconde os ramos em que não sobrou ninguém na fazenda; Super completa: todas as que já existiram
+ let vivas=false,todas=false;const mostra=v=>filhas(v).filter(c=>todas||temviva(c)).map(v=>({v}));
  const estrela=(v,x,y)=>{const k=marca(v);return k?`<g class="es${k==='p'?' pt':''}" transform="translate(${x-12} ${y-9}) scale(.8)"><circle cx="12" cy="12" r="12"/><path transform="translate(3.4 3.2) scale(.72)" d="${IC.e}"/></g>`:''};
  const kviva=v=>filhas(v).flatMap(c=>MS.has(c)?[{v:c}]:kviva(c).map(x=>({v:x.v,pulo:1})));
- const arvore=r=>{const N=[],W=358,kids=v=>vivas?kviva(v):filhas(v).filter(temviva).map(v=>({v}));let col=0,fundo=0;
-  const poe=(v,y,pulo)=>{fundo=Math.max(fundo,y);const k=kids(v).map(c=>poe(c.v,y+1,c.pulo)),x=k.length?(k[0].x+k[k.length-1].x)/2:col++;const n={v,x,y,k,pulo};N.push(n);return n};
-  if(vivas)(MS.has(r)?[{v:r}]:kviva(r)).forEach(c=>poe(c.v,0));
-  else if(!F[r][0])poe(r,0);
-  else{const raiz=poe(r,1);N.push({v:F[r][0],x:raiz.x,y:0,k:[raiz]})}
-  const cs=Math.min(86,W/col), off=(W-cs*col)/2+cs/2, bw=Math.min(54,cs-6), X=n=>off+n.x*cs, H=66, Y=n=>11+n.y*H;
+ // posição de cada animal: irmãs em ordem, encostando os galhos sem um passar por cima do outro (larg = largura em colunas)
+ const monta=(tops,kids,larg)=>{const N=[];let fundo=0;
+  const move=(n,s)=>{n.x+=s;n.L=n.L.map(x=>x+s);n.R=n.R.map(x=>x+s);n.k.forEach(c=>move(c,s))};
+  const junta=a=>{const L=[],R=[];a.forEach((c,i)=>{if(i)move(c,Math.max(...c.L.map((l,d)=>R[d]==null?-1e9:R[d]-l)));c.L.forEach((l,d)=>{L[d]=L[d]??l;R[d]=c.R[d]})});return[L,R]};
+  const poe=(o,y)=>{fundo=Math.max(fundo,y);const k=kids(o.v).map(c=>poe(c,y+1)),[L,R]=junta(k),x=k.length?(k[0].x+k[k.length-1].x)/2:0,h=larg(o.v)/2;const n={v:o.v,pulo:o.pulo,x,y,k,L:[x-h,...L],R:[x+h,...R]};N.push(n);return n};
+  const [L,R]=junta(tops.map(o=>poe(o,0))),e=Math.min(...L);N.forEach(n=>n.x-=e);return{N,fundo,col:Math.max(...R)-e}};
+ const temnome=v=>F[v]&&F[v][2];
+ const arvore=r=>{const kids=v=>vivas?kviva(v):v===F[r][0]?[{v:r}]:mostra(v);
+  const {N,fundo,col}=monta(vivas?(MS.has(r)?[{v:r}]:kviva(r)):[{v:F[r][0]||r}],kids,v=>temnome(v)?1.5:1);
+  const cs=Math.min(86,Math.max(42,358/col)), W=Math.max(358,Math.ceil(cs*col)), off=(W-cs*col)/2, bw=Math.min(54,cs-6), X=n=>off+n.x*cs, H=66, Y=n=>11+n.y*H;
   const lin=N.flatMap(n=>n.k.map(c=>{const m=Y(n)+36+(H-36)/2;return `<path class="lg${c.pulo?" pulo":""}" data-l="${c.v}" d="M${X(n)} ${Y(n)+36}V${m}H${X(c)}V${Y(c)}"/>`})).join('');
   const cx=N.map(n=>{const viva=MS.has(n.v),nm=F[n.v]&&F[n.v][2],w=nm?Math.max(bw,60):bw;return `<g style="--d:${n.y*45}ms" class="${viva?grupo(n.v):'fora'}"${F[n.v]?` data-a="${n.v}" tabindex="0" role="button" aria-label="${n.v}, ${viva?NG[grupo(n.v)]:'saiu'}"`:''}><rect x="${X(n)-w/2}" y="${Y(n)}" width="${w}" height="36" rx="8"/>${estrela(n.v,X(n)+w/2,Y(n))}<text x="${X(n)}" y="${Y(n)+(nm?17:24)}">${n.v}</text>${nm?`<text class="nm" x="${X(n)}" y="${Y(n)+30}">${nm}</text>`:''}</g>`}).join('');
-  return `<svg class="gen" viewBox="0 0 ${W} ${11+fundo*H+42}" role="group" aria-label="Árvore da família">${lin}${cx}</svg>`};
+  const sv=`<svg class="gen" style="--w:${W}px" viewBox="0 0 ${W} ${11+fundo*H+42}" role="group" aria-label="Árvore da família">${lin}${cx}</svg>`;return W>358?`<div class="rola">${sv}</div>`:sv};
  // árvore geral para baixo: em pé rola de lado; no botão Girar abre em tela cheia, deitada
- const geral=rs=>{const N=[],CW=44,H=54,BH=32,kids=v=>filhas(v).filter(temviva);let col=0,fundo=0;
-  const poe=(v,y)=>{fundo=Math.max(fundo,y);const k=kids(v).map(c=>poe(c,y+1)),x=k.length?(k[0].x+k[k.length-1].x)/2:col++;const n={v,x,y,k};N.push(n);return n};
-  [...new Set(rs.map(r=>F[r][0]))].forEach((m,i)=>{if(i)col+=.6;if(!m){rs.filter(r=>!F[r][0]).forEach(r=>poe(r,0));return}const k=rs.filter(r=>F[r][0]===m).map(r=>poe(r,1));N.push({v:m,x:(k[0].x+k[k.length-1].x)/2,y:0,k})});
-  const W=Math.ceil(col*CW)+4, X=n=>n.x*CW+CW/2+2, Y=n=>n.y*H+11;
+ const geral=()=>{const CW=44,H=54,BH=32,tops=Object.keys(F).filter(k=>!F[F[k][0]]).sort((a,b)=>nb(a)-nb(b));
+  const {N,fundo,col}=monta(tops.map(v=>({v})),mostra,v=>temnome(v)?1.16:1), W=Math.ceil(col*CW)+4, X=n=>n.x*CW+2, Y=n=>n.y*H+11;
   const L=N.flatMap(n=>n.k.map(c=>`<path class="lg" data-l="${c.v}" d="M${X(n)} ${Y(n)+BH}V${Y(n)+BH+(H-BH)/2}H${X(c)}V${Y(c)}"/>`)).join('');
   const B=N.map(n=>{const viva=MS.has(n.v),nm=F[n.v]&&F[n.v][2],w=nm?47:39;return `<g style="--d:${n.y*45}ms" class="${viva?grupo(n.v):'fora'}"${F[n.v]?` data-a="${n.v}" tabindex="0" role="button" aria-label="${n.v}, ${viva?NG[grupo(n.v)]:'saiu'}"`:''}><rect class="tq" x="${X(n)-CW/2}" y="${Y(n)-8}" width="${CW}" height="${H-4}"/><rect x="${X(n)-w/2}" y="${Y(n)}" width="${w}" height="${BH}" rx="7"/>${estrela(n.v,X(n)+w/2,Y(n))}<text x="${X(n)}" y="${Y(n)+(nm?14:21.5)}">${n.v}</text>${nm?`<text class="nm" x="${X(n)}" y="${Y(n)+26}">${nm}</text>`:''}</g>`}).join('');
   return `<svg class="gen ger" style="--w:${W}px" viewBox="0 0 ${W} ${fundo*H+BH+14}" role="group" aria-label="Árvore geral">${L}${B}</svg>`};
  const legenda=f=>`<div class="leg"><span><i style="background:var(--accent);border-color:var(--accent)"></i>em leite</span><span><i style="background:var(--old);border-color:var(--old)"></i>seca</span><span><i style="background:var(--accent-soft);border-color:var(--accent)"></i>novilha</span><span><i style="background:#a87a1f33;border-color:#a87a1f"></i>bezerra</span>${f?'<span><i style="border-style:dashed;border-color:var(--muted)"></i>saiu</span>':''}<span class="lc">${ic("e",16)}destaque</span><span class="lc vz"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${IC.e}"/></svg>em potencial</span></div>`;
  const fechaGiro=()=>{const g=document.querySelector('.giro');if(g){g.remove();foco=null;document.documentElement.style.overflow=''}};
  const abreGiro=()=>{acende(null);const g=document.createElement('div');g.className='giro';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-label','Árvore geral em tela cheia');
-  g.innerHTML=`<div class="gcab"><b>Árvore geral</b>${legenda(1)}<button class="chip fx">✕ Fechar</button></div><div class="gsv">${geral(raizes)}</div>`;
+  g.innerHTML=`<div class="gcab"><b>${todas?'Super completa':'Árvore geral'}</b>${legenda(1)}<button class="chip fx">✕ Fechar</button></div><div class="gsv">${geral()}</div>`;
   document.body.append(g);document.documentElement.style.overflow='hidden';history.pushState({giro:1},'');
   g.onclick=e=>{if(e.target.closest('.fx')){history.back();return}if(e.target.closest('.bal'))return;const a=e.target.closest('[data-a]');acende(a&&foco!==a.dataset.a?a.dataset.a:null)}};
  addEventListener('popstate',fechaGiro);
@@ -404,7 +411,7 @@ Promise.all([fx('minhas.json'),fx('linhagem.json').catch(()=>({})),fx('dados.jso
  // toque num animal: acende mães e filhas dele e abre o resumo
  const acende=v=>{foco=v;const giro=document.querySelector('.giro'),sv=(giro||document).querySelector('.gen'),b=document.querySelector('.bal');if(b)b.remove();if(!sv)return;
   sv.classList.toggle('foco',!!v);sv.querySelectorAll('.on,.eu').forEach(e=>e.classList.remove('on','eu'));if(!v)return;
-  const cima=[],baixo=[];let x=v;while(x){cima.push(x);x=F[x]&&F[x][0]}const desce=k=>filhas(k).filter(temviva).forEach(c=>{baixo.push(c);desce(c)});desce(v);
+  const cima=[],baixo=[];let x=v;while(x){cima.push(x);x=F[x]&&F[x][0]}const desce=k=>filhas(k).forEach(c=>{baixo.push(c);desce(c)});desce(v);
   const on=new Set([...cima,...baixo]);sv.querySelectorAll('g[data-a]').forEach(g=>{g.classList.toggle('on',on.has(g.dataset.a));g.classList.toggle('eu',g.dataset.a===v)});sv.querySelectorAll('.lg').forEach(l=>l.classList.toggle('on',on.has(l.dataset.l)));
   const viva=MS.has(v),k=viva&&grupo(v),c=C[v],fs=filhas(v),vv=fs.filter(f=>MS.has(f));
   const d=document.createElement('div');d.className='bal';d.setAttribute('role','status');
@@ -423,11 +430,11 @@ Promise.all([fx('minhas.json'),fx('linhagem.json').catch(()=>({})),fx('dados.jso
  const NG={leite:'Em leite',seca:'Secas',novilha:'Novilhas',nova:'Bezerras'};
  let aba='resumo';try{const h=location.hash.slice(1);aba=['resumo','animais','leite','familia'].includes(h)?h:sessionStorage.getItem('reb_aba')||'resumo'}catch(e){}
  // o que os números dizem: quem repete e quem oscila; e o que mudou desde o controle anterior
- const lv=a=>a.length?a.map(v=>`<b>${v}${prim(v)?'<sup>1ª</sup>':''}</b>`).join(' '):'<span class="note">nenhuma</span>';
- const leitura=(med,A)=>{const k={s:[],o:[],n:[]};
-  med.forEach(v=>{const a=(modo==='todos'?CS:[P]).map(K=>compara(v,K)).map(x=>x&&x[base]).filter(x=>x!=null);if(!a.length)return;const u=a.filter(x=>x>=0).length;k[u===a.length?'s':u?'o':'n'].push(v)});
+ const lv=a=>a.length?a.map(v=>`<b>${v}${prim(v)?'<sup>1ª</sup>':''}${grupo(v)==='seca'?'<sup>seca</sup>':''}</b>`).join(' '):'<span class="note">nenhuma</span>';
+ const leitura=(med,A,pool)=>{const k={s:[],o:[],n:[],u:[]};
+  pool.forEach(v=>{if(NC[v]){k.u.push(v);return}const a=(modo==='todos'?CS:[P]).map(K=>compara(v,K)).map(x=>x&&x[base]).filter(x=>x!=null);if(!a.length)return;if(modo==='todos'&&a.length<2){k.u.push(v);return}const u=a.filter(x=>x>=0).length;k[u===a.length?'s':u?'o':'n'].push(v)});
   const td=modo==='todos', ln=(c,t,a,s)=>`<div class="lt3 ${c}"><i>${s}</i><div><span>${t}</span><p>${lv(a)}</p></div></div>`;
-  let h=`<div class="panel"><h2>O que os controles mostram</h2><p class="note">Contra ${BT[base]}${td?', em cada controle':', em '+P.cfg.at}</p>${ln('p',td?'Sempre acima':'Acima',k.s,'▲')}${td?ln('','Ora acima, ora abaixo',k.o,'◆'):''}${ln('n',td?'Sempre abaixo':'Abaixo',k.n,'▼')}${base!=='lote'&&med.some(prim)?`<p class="note rd">1ª = primeira cria. Aqui ela é comparada também com vacas de mais crias, que costumam dar mais leite. Para comparar as Primíparas entre si, toque em Lote.</p>`:''}</div>`;
+  let h=`<div class="panel"><h2>O que os controles mostram</h2><p class="note">Contra ${BT[base]}${td?', em cada controle':', em '+P.cfg.at}</p>${ln('p',td?'Sempre acima':'Acima',k.s,'▲')}${td?ln('','Ora acima, ora abaixo',k.o,'◆'):''}${ln('n',td?'Sempre abaixo':'Abaixo',k.n,'▼')}${k.u.length?ln('','Sem comparação: '+[...new Set(k.u.map(v=>v+(NC[v]?' '+NC[v]:' só tem um controle')))].join(', '),k.u,'–'):''}${base!=='lote'&&pool.some(prim)?`<p class="note rd">1ª = primeira cria. Aqui ela é comparada também com vacas de mais crias, que costumam dar mais leite. Para comparar as Primíparas entre si, toque em Lote.</p>`:''}</div>`;
   if(A){const mu=med.filter(v=>na(A,v)).map(v=>[v,na(P,v).tot-na(A,v).tot,na(A,v),na(P,v)]).sort((a,b)=>a[1]-b[1]),fz=media(P.vac.filter(c=>na(A,c.v)).map(c=>c.tot-na(A,c.v).tot));
    const li=([v,x,a,c])=>`<div class="mu"><b>${v}</b><span>${n1(a.tot)} → ${n1(c.tot)} L${a.l!==c.l?`<small>${a.l} → ${c.l}</small>`:''}</span><b class="${cl(x)}">${sin(x)} L</b></div>`;
    const q=mu.filter(m=>m[1]<0).slice(0,3),s=mu.filter(m=>m[1]>0).slice(-3).reverse();
@@ -443,19 +450,19 @@ Promise.all([fx('minhas.json'),fx('linhagem.json').catch(()=>({})),fx('dados.jso
    <div class="panel"><h2>Último parto e cria</h2>${pl(cc.slice(0,5))}${cc.length>5?`<details class="antes" style="margin-top:6px"><summary>Ver os outros ${cc.length-5}</summary><div style="padding:0 12px 6px">${pl(cc.slice(5))}</div></details>`:''}</div>`},
   animais(){return `<div class="chips">${Object.keys(NG).filter(k=>GR[k].length).map(k=>`<button class="chip" data-g="${k}" aria-pressed="${k===gr}"><b>${GR[k].length}</b>${NG[k]}</button>`).join('')}</div><div class="stack" id="lst">${gr==='nova'?'<p class="note">Nascimento = data do parto da mãe no Prodap.</p>':''}${[...GR[gr]].sort(ordem[gr]).map(animal).join('')}</div>`},
   leite(){const med=medidas(P), tot=totde(P), ftot=P.vac.reduce((x,c)=>x+c.tot,0), ia=CS.indexOf(P)-1, A=ia>=0?CS[ia]:null, d=P.cfg.at;
-   const semreg=at?GR.leite.filter(v=>!med.includes(v)):[], ac=k=>{const a=med.map(v=>{const x=cmp(v);return x&&x[k]}).filter(x=>x!=null);return `<b>${a.filter(x=>x>=0).length} <small>de ${a.length}</small></b>`}, antes=t=>A?`<br>${A.cfg.at}: ${t}`:'';
+   const pool=modo==='todos'?M.filter(v=>CS.some(K=>na(K,v))):med, semreg=at?GR.leite.filter(v=>!med.includes(v)):[], ac=k=>{const a=med.map(v=>{const x=cmp(v);return x&&x[k]}).filter(x=>x!=null);return `<b>${a.filter(x=>x>=0).length} <small>de ${a.length}</small></b>`}, antes=t=>A?`<br>${A.cfg.at}: ${t}`:'';
    return `<div class="cts" role="group" aria-label="Controle">${[...CS].reverse().map(K=>`<button class="chip" data-c="${K.cfg.data_iso}" aria-pressed="${K===P}">${K.cfg.at}</button>`).join('')}</div>
    <div class="kpis">${kpi('Média por vaca',med.length?n2(tot/med.length)+' L':'-',`fazenda: ${n2(ftot/P.vac.length)} L${antes(A&&medidas(A).length?n2(totde(A)/medidas(A).length)+' L':'-')}`)}${kpi('Leite do dia',n2(tot)+' L',`${med.length} vacas · ${n1(tot/ftot*100)}% da fazenda${antes(A?`${n2(totde(A))} L, ${medidas(A).length} vacas`:'')}`)}</div>
-   ${leitura(med,A)}
-   <div class="panel"><h2>Vaca por vaca</h2><div class="seg"><button data-m="todos" aria-pressed="${modo==='todos'}">Média dos ${CS.length} controles</button><button data-m="este" aria-pressed="${modo!=='todos'}">Só ${d}</button></div>
+   ${leitura(med,A,pool)}
+   <div class="panel"><h2>Vaca por vaca</h2><p class="note">${modo==='todos'?`${pool.length} vacas medidas em pelo menos um controle, com as que já secaram`:`${med.length+semreg.length} vacas ordenhadas em ${d}`}</p><div class="seg"><button data-m="todos" aria-pressed="${modo==='todos'}">Média dos ${CS.length} controles</button><button data-m="este" aria-pressed="${modo!=='todos'}">Só ${d}</button></div>
    <p class="note cq">Comparar com</p><div class="seg tres" style="margin-top:4px">${[['del','DEL parecido'],['lote','Lote'],['faz','Fazenda']].map(([k,n])=>`<button data-b="${k}" aria-pressed="${base===k}">${n}</button>`).join('')}</div>
-   ${(()=>{const s=med.filter(v=>cmp(v)&&cmp(v)[base]!=null).sort((a,b)=>cmp(b)[base]-cmp(a)[base]),mx=Math.max(...s.map(v=>Math.abs(cmp(v)[base]))),f=[...med.filter(v=>!s.includes(v)).map(v=>v+' (sem DEL)'),...semreg.map(v=>v+` (registro incompleto em ${d})`)];
-    return `<div class="rh"><span>abaixo</span><span>acima</span></div><div id="lst">${s.map(v=>barra(v,mx)).join('')}</div><p class="note rd">Toque na vaca para ver a conta. As setas são os controles, de ${CS[0].cfg.at} a ${D.cfg.at}: ▲ acima, ▼ abaixo, – sem comparação.${base==='del'?` DEL parecido = até ${DEL_PERTO} dias de diferença, com as vacas da fazenda toda.`:''}${f.length?` Fora da lista: ${f.join(', ')}.`:''}</p>`})()}</div>`},
+   ${(()=>{const o=(a,b)=>cmp(b)[base]-cmp(a)[base], s=pool.filter(v=>!porque(v)).sort(o),mx=Math.max(...s.map(v=>Math.abs(cmp(v)[base]))),f=[...new Set([...pool.filter(v=>!s.includes(v)),...(modo==='todos'?[]:semreg)])],nm=M.filter(v=>pariu(v)&&!CS.some(K=>na(K,v)));
+    return `<div class="rh"><span>abaixo</span><span>acima</span></div><div id="lst">${[...s,...f].map(v=>barra(v,mx)).join('')}</div><p class="note rd">Toque na vaca para ver a conta. As setas são os controles, de ${CS[0].cfg.at} a ${D.cfg.at}: ▲ acima, ▼ abaixo, – sem comparação.${base==='del'?` DEL parecido = até ${DEL_PERTO} dias de diferença, com as vacas da fazenda toda.`:''}${nm.length?` Sem nenhuma medida nos ${CS.length} controles: ${nm.join(', ')}.`:''}</p>`})()}</div>`},
   familia(){const mt=r=>F[r][0]==='38', rs=raizes.sort((a,b)=>mt(b)-mt(a)||a-b), ds=rs.filter(mt), nd=ds.reduce((n,r)=>n+conta(r),0);if(!rs.includes(fam1))fam1=rs[0];
    const troca=`<div class="seg tres" style="margin-top:0"><button data-p="" aria-pressed="${!vista}">Árvore geral</button><button data-p="1" aria-pressed="${porfam}">Por famílias</button><button data-p="h" aria-pressed="${vista==='h'}">Histórias</button></div>`;
    if(vista==='h')return troca+CP.map((c,i)=>`<details class="cap"${i?'':' open'}><summary><i>${i+1}</i>${c.t}</summary><div>${c.p.map(p=>`<p>${p}</p>`).join('')}${c.f?`<button class="chip" data-ir="${c.f}">Ver a família na árvore</button>`:''}</div></details>`).join('');
    return (porfam?`${troca}<div class="fams"><div class="din" style="grid-column:span ${ds.length}">Matriarca Serena (38) · ${nd} animais</div>${rs.length>ds.length?`<div class="din fora" style="grid-column:span ${rs.length-ds.length}"></div>`:""}${rs.map(r=>`<button class="chip" data-f="${r}" aria-pressed="${r===fam1}"><b>${r}</b>${F[r][2]||'&nbsp;'}</button>`).join('')}</div>
-   <div class="panel"><h2>Família da ${nome(fam1)}</h2><p class="note">${conta(fam1)} animais na fazenda</p><div class="filt"><button class="chip" data-v2="" aria-pressed="${!vivas}">Completa</button><button class="chip" data-v2="1" aria-pressed="${vivas}">Na fazenda</button></div>${arvore(fam1)}`:`${troca}<div class="panel"><div class="gtit"><div><h2>Todas as famílias</h2><p class="note">${M.length} animais na fazenda</p></div><button class="chip girar" data-giro="1"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6.300"/><path d="M20 5v6h-6"/></svg>Girar</button></div><div class="rola">${geral(rs)}</div>`)+legenda(!(porfam&&vivas))+'</div>'}};
+   <div class="panel"><h2>Família da ${nome(fam1)}</h2><p class="note">${conta(fam1)} animais na fazenda</p><div class="filt"><button class="chip" data-v2="1" aria-pressed="${vivas}">Na fazenda</button><button class="chip" data-v2="" aria-pressed="${!vivas&&!todas}">Completa</button><button class="chip" data-v2="s" aria-pressed="${todas}">Super completa</button></div>${arvore(fam1)}`:`${troca}<div class="panel"><div class="gtit"><div><h2>Todas as famílias</h2><p class="note">${M.length} animais na fazenda${todas?` e ${Object.keys(F).length-M.length} que já saíram`:''}</p></div><button class="chip girar" data-giro="1"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6.300"/><path d="M20 5v6h-6"/></svg>Girar</button></div><div class="filt"><button class="chip" data-v2="" aria-pressed="${!todas}">Completa</button><button class="chip" data-v2="s" aria-pressed="${todas}">Super completa</button></div><div class="rola">${geral()}</div>`)+legenda(!(porfam&&vivas))+'</div>'}};
  const desenha=()=>{$('subt').textContent=aba==='leite'?(at?'Controle de ':'Controle anterior: ')+P.cfg.at:`Controle de ${D.cfg.at} · Prodap de ${R.data.slice(0,5)}`;
   document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===aba));const bl=document.querySelector('.bal');if(bl)bl.remove();document.querySelector('main').style.paddingBottom='';$('tela').innerHTML=T[aba]();const ro=document.querySelector('.rola');if(ro)ro.scrollLeft=(ro.scrollWidth-ro.clientWidth)*.42};
  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{aba=b.dataset.t;try{sessionStorage.setItem('reb_aba',aba)}catch(e){}desenha();scrollTo({top:0})});
@@ -467,7 +474,7 @@ Promise.all([fx('minhas.json'),fx('linhagem.json').catch(()=>({})),fx('dados.jso
   const ir=e.target.closest('[data-ir]');if(ir){fam1=ir.dataset.ir;vista='1';porfam=true;vivas=false;foco=null;desenha();scrollTo({top:0});return}
   if(e.target.closest('[data-giro]')){abreGiro();return}
   const pf=e.target.closest('[data-p]');if(pf){vista=pf.dataset.p;porfam=vista==='1';foco=null;desenha();return}
-  const w=e.target.closest('[data-v2]');if(w){vivas=!!w.dataset.v2;foco=null;desenha();return}
+  const w=e.target.closest('[data-v2]');if(w){vivas=w.dataset.v2==='1';todas=w.dataset.v2==='s';foco=null;desenha();return}
   const f=e.target.closest('[data-f]');if(f){fam1=f.dataset.f;foco=null;desenha();return}
   const m=e.target.closest('[data-m]');if(m){modo=m.dataset.m;desenha();return}
   const bs=e.target.closest('[data-b]');if(bs){base=bs.dataset.b;desenha();return}

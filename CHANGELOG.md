@@ -8,12 +8,13 @@ Formato **maior.média.menor** (versionamento semântico), só para controle int
 
 O número `painel-vN` do `sw.js` é outra coisa: é o contador da cópia guardada no celular (sobe a cada mudança que o celular precisa baixar).
 
-**Versão atual: 2.2.0** (23/12/2026)
+**Versão atual: 2.3.0** (23/12/2026)
 
 Ideia para depois: o rebanho (bezerras, novilhas e famílias) para a fazenda toda.
 
 ## 2.0 · Rebanho do Danilo (23/12)
 O app nasceu como controle de leite e foi juntando Reprodução (1.1), Lactotropin (1.4), avisos (1.3 e 1.13) e linhagem (1.10). Com o rebanho, que pela primeira vez traz bezerras, partos e famílias, deixa de ser só de leite.
+- 2.3.0 · Árvore com "Completa" (ramos que ainda têm animal na fazenda) e "Super completa" (as 73, com todas as inativas), na geral, no Girar e por famílias. Aba Leite: a média de todos os controles passa a incluir as que já secaram; a 726 (perdeu a cria) e quem só tem um controle aparecem sem comparação.
 - 2.2.0 · Aba Leite refeita para análise: quem está sempre acima, oscila ou sempre abaixo; o que mudou desde o controle anterior; e uma barra por vaca, com a conta controle por controle ao tocar. Corrige a tela que misturava o litro do último controle com a diferença média de todos. Árvore: irmãs e famílias em ordem de nascimento (brinco); a 505 abre a família dela (sai a 417). A 626 ganha o nome Serena IV.
 - 2.1.2 · Voltam para "Último parto e cria" as 8 vacas sem filha na lista, com "macho ou fêmea inativa" (não se sabe qual dos dois; inativa = morreu).
 - 2.1.1 · História da 872 reescrita com a linha completa e o grau de sangue (255/256 calculado a partir do 127/128 da mãe no Prodap, com pai Holandês puro).

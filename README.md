@@ -56,6 +56,7 @@ Abre ao tocar e segurar o trevo. Para atualizar:
 - **Saiu:** tirar de `minhas.json` e pôr `0` em `linhagem.json`.
 - **Destaques:** `rebanho.json` > `torneio` (campeã de torneio), `campea` (líder de produção da fazenda no tempo dela), `genetica`, `premio`. Filha de destaque que ainda não pariu vira "em potencial" sozinha. `gemeas` e `sangue` geram as etiquetas (o sangue passa da mãe para as filhas).
 - **Aba Leite:** abre na média de todos os controles contra as vacas de DEL parecido (critério do Danilo). O litro da vaca, a média do grupo e a diferença usam sempre os mesmos controles.
+- **Fora da comparação de leite:** `rebanho.json` > `nao_compara` (brinco: motivo). Apagar quando ela parir de novo.
 - **Ordem na árvore:** número do brinco = ordem de nascimento. Nome da vaca = 3º campo no `linhagem.json`; mãe vazia = começo de família.
 - **História:** `rebanho.json` > `hist` (por animal) e `capitulos` (aba Histórias).
 - **Observação:** `rebanho.json` > `obs`. Nada de venda ou dinheiro: o app é público.
