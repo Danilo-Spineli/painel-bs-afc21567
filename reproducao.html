@@ -39,6 +39,13 @@ header.top{background:var(--bg)}
 .ctl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;text-align:left;width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;cursor:pointer}
 .ctl b{font:700 1.25rem var(--display)}
 .ctl small{color:var(--muted);font-size:.88rem;grid-column:1}
+.antes{border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.antes summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;font-weight:700}
+.antes summary::-webkit-details-marker{display:none}
+.antes summary::after{content:'▾';font-size:1.2rem;color:var(--muted);transition:transform .15s}
+.antes[open] summary::after{transform:rotate(180deg)}
+.antes>div{display:grid;gap:6px;padding:0 8px 8px}
+.antes .ctl{padding:9px 12px}.antes .ctl b{font-size:1.05rem}
 .ctl .tagc{grid-row:1/3;grid-column:2;font:700 .78rem var(--body);padding:4px 9px;border-radius:999px;background:var(--neutral-bg);color:var(--muted)}
 .ctl[aria-current="true"]{border-color:var(--accent);background:var(--accent-soft)}
 .ctl[aria-current="true"] .tagc{background:var(--accent);color:var(--surface)}
@@ -249,8 +256,10 @@ $('menubtn').onclick=()=>$('sheet').hidden=false;$('fecha').onclick=()=>$('sheet
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').hidden=true};
 const isoBR=id=>id.split('-').reverse().join('/');
 fx('controles/lista.json').catch(()=>[]).then(L=>{
- $('menu').innerHTML=`<div style="font-weight:700;margin-top:4px">Reprodução</div><button class="ctl" aria-current="true" onclick="document.getElementById('sheet').hidden=true"><b>Prodap mais recente</b><small>gestantes, partos e secagens</small><span class="tagc">ABERTO</span></button><div style="font-weight:700;margin-top:10px">Controles</div>`+
- (L||[]).map((c,i)=>`<a class="ctl" style="text-decoration:none" href="./${i?'?c='+c.id:''}"><b>${isoBR(c.id)}</b><small>${c.n} vacas · ${c.tot.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})} L no dia</small><span class="tagc">${i?'ABRIR':'ATUAL'}</span></a>`).join('')+'<div style="font-weight:700;margin-top:14px">Manejo · equipe</div><a class="ctl" style="text-decoration:none" href="lactotropin.html"><b>Lactotropin · aplicação</b><small>marcar no brete as vacas que receberam · pede nome e código</small><span class="tagc">ABRIR</span></a>';
+ const cartao=(c,i)=>`<a class="ctl" style="text-decoration:none" href="./${i?'?c='+c.id:''}"><b>${isoBR(c.id)}</b><small>${c.n} vacas · ${c.tot.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})} L no dia</small><span class="tagc">${i?'ABRIR':'ATUAL'}</span></a>`;
+ $('menu').innerHTML=`<div style="font-weight:700;margin-top:4px">Reprodução</div><button class="ctl" aria-current="true" onclick="document.getElementById('sheet').hidden=true"><b class="prodapData">Prodap</b><small>o mais recente · gestantes, partos e secagens</small><span class="tagc">ABERTO</span></button><div style="font-weight:700;margin-top:10px">Controles</div>`+
+ ((L||[]).length?cartao(L[0],0)+(L.length>1?`<details class="antes"><summary>Controles anteriores (${L.length-1})</summary><div>${L.slice(1).map((c,i)=>cartao(c,i+1)).join('')}</div></details>`:''):'')+'<div style="font-weight:700;margin-top:14px">Manejo · equipe</div><a class="ctl" style="text-decoration:none" href="lactotropin.html"><b>Lactotropin · aplicação</b><small>marcar no brete as vacas que receberam · pede nome e código</small><span class="tagc">ABRIR</span></a>';
+ fx('reproducao.json').then(r=>document.querySelectorAll('.prodapData').forEach(e=>e.textContent='Prodap de '+r.data)).catch(()=>{});
 });
 Promise.all([fx('reproducao.json'),fx('dados.json').catch(()=>null)]).then(([R,D])=>{
  const G=R.gestantes, byG=Object.fromEntries(G.map(g=>[g.v,g])), byC=D?Object.fromEntries([...D.vac,...(D.sem_reg||[])].map(c=>[c.v,c])):{};

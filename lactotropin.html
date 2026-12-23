@@ -116,7 +116,7 @@ h2{margin:4px 0 0;font-size:1rem;color:var(--muted);text-transform:uppercase;let
 </div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-label="Menu"><div class="in"><div class="hd"><h2>Menu</h2><button class="menubtn" id="fecha" aria-label="Fechar">✕</button></div>
 <div style="font-weight:700;margin-top:4px">Painel</div><a class="ctl" style="text-decoration:none" href="./"><b>Controle leiteiro</b><small>controle mais recente</small><span class="tagc">ABRIR</span></a>
-<div style="font-weight:700;margin-top:10px">Reprodução</div><a class="ctl" style="text-decoration:none" href="reproducao.html"><b>Prodap mais recente</b><small>gestantes, partos e secagens</small><span class="tagc">ABRIR</span></a>
+<div style="font-weight:700;margin-top:10px">Reprodução</div><a class="ctl" style="text-decoration:none" href="reproducao.html"><b class="prodapData">Prodap</b><small>o mais recente · gestantes, partos e secagens</small><span class="tagc">ABRIR</span></a>
 <div style="font-weight:700;margin-top:14px">Manejo · equipe</div><button class="ctl" aria-current="true" onclick="document.getElementById('sheet').hidden=true"><b>Lactotropin · aplicação</b><small>marcar no brete as vacas que receberam</small><span class="tagc">ABERTO</span></button>
 </div></div>
 <main>
@@ -330,6 +330,7 @@ $('zerar').addEventListener('click',()=>{
   const c=(window.prompt?prompt(`Isto zera as marcações e o lance de ${D.datas[di]} em TODOS os celulares.\nDigite o código da fazenda para confirmar:`):null);
   if(c===null)return; if(c.trim()!==COD){aviso('zerar','Código errado: nada foi zerado',false);return}
   if(acao('zerou',{v:'*'})===false)return;aviso('zerar','Marcações zeradas',false)});
+fetch('reproducao.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(r=>document.querySelectorAll('.prodapData').forEach(e=>e.textContent='Prodap de '+r.data)).catch(()=>{});
 $('menubtn').addEventListener('click',()=>{$('sheet').hidden=false});$('fecha').addEventListener('click',()=>{$('sheet').hidden=true});$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('sheet').hidden=true});
 $('mais').addEventListener('click',()=>{$('info').hidden=!$('info').hidden});
 $('sair').addEventListener('click',()=>{if(!confirm('Sair deste celular? As marcações já enviadas continuam na planilha.'))return;NOME='';COD='';ls('lacto_nome','');ls('lacto_cod','');try{Object.keys(localStorage).filter(k=>k.startsWith('lacto_ok_')).forEach(k=>localStorage.removeItem(k))}catch(e){}status('desconectado',false);pedirAcesso()});
