@@ -48,3 +48,11 @@ Site estático (GitHub Pages) instalado como app no celular.
 - Marcações compartilhadas: planilha Google `Lactotropin_Marcacoes` (Drive `06_Lactotropin`) via Apps Script (URL em `lactotropin.html`, `URL_API`). Desde a 1.6 funciona por lance: aba `lance` (entrou/saiu, quem, seq) e aba `marcacoes` (passou com nº do lance, desfez, voltou, zerou, seq). "Liberar" grava o lance inteiro de uma vez (o nº do lance é dado pelo Apps Script). `seq` é a ordem única entre as duas abas. Código do Apps Script: `Lactotropin_AppsScript.gs` (pasta do Drive). Lance de 11 vacas: na 12ª o app pergunta. A planilha guarda o brinco 060 como 60; a tela corrige.
 - Código da fazenda pedido na entrada (o mesmo do Apps Script). Modo "Só acompanhar" não grava nada.
 - A tela consulta a planilha a cada 5 s com lance aberto e a cada 15 s sem lance, só com a tela aberta; uma leitura por vez, e leitura que começou antes do último envio é descartada. O `sw.js` não guarda as respostas da planilha.
+
+## Rebanho do Danilo (`rebanho.html`)
+Abre ao tocar e segurar o trevo. Para atualizar:
+- **Nasceu fêmea:** brinco em `minhas.json`; `[mãe, 1]` em `linhagem.json`; data em `rebanho.json` > `nasc` (a mesma data do último parto da mãe).
+- **Macho, natimorta ou perda:** `rebanho.json` > `cria` (brinco da mãe). Vale para o último parto: apagar quando ela parir de novo.
+- **Saiu:** tirar de `minhas.json` e pôr `0` em `linhagem.json`.
+- **Observação:** `rebanho.json` > `obs`. Nada de venda ou dinheiro: o app é público.
+Espelhar na planilha do Drive.

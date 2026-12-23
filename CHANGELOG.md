@@ -1,13 +1,20 @@
 # Versões do app (Fazenda Boa Sorte)
 
 Formato **maior.média.menor** (versionamento semântico), só para controle interno; não aparece no app.
-- **maior**: muda o jeito de usar o app.
-- **média**: função nova, sem quebrar o que existia.
-- **menor**: correção ou ajuste pequeno.
+- **maior**: o app passa a servir para algo que antes se fazia fora dele, ou o jeito de usar muda.
+- **média**: função ou tela nova dentro do que ele já fazia.
+- **menor**: correção, texto, visual ou ajuste.
+(critério revisto pelo Danilo em 23/12/2026; as versões antigas não foram renumeradas)
 
 O número `painel-vN` do `sw.js` é outra coisa: é o contador da cópia guardada no celular (sobe a cada mudança que o celular precisa baixar).
 
-**Versão atual: 1.13.0** (23/12/2026)
+**Versão atual: 2.0.0** (23/12/2026)
+
+Ideia para depois: o rebanho (bezerras, novilhas e famílias) para a fazenda toda.
+
+## 2.0 · Rebanho do Danilo (23/12)
+O app nasceu como controle de leite e foi juntando Reprodução (1.1), Lactotropin (1.4), avisos (1.3 e 1.13) e linhagem (1.10). Com o rebanho, que pela primeira vez traz bezerras, partos e famílias, deixa de ser só de leite.
+- 2.0.0 · Tela `rebanho.html`, sem item no menu: abre ao tocar e segurar o trevo do topo (`tema.js`). Resumo (próximas datas, último parto e cria), Animais (em leite, secas, novilhas, bezerras), Leite (qualquer controle; compara com DEL parecido = até 30 dias de diferença, lote e fazenda) e Família (árvore clicável, completa ou só quem está na fazenda; matriarca Serena 38). Dados próprios em `rebanho.json` (nascimento = parto da mãe no Prodap, cria, observações, fase); mãe e situação em `linhagem.json`; lista em `minhas.json`.
 
 ## 1.13 · Avisos na hora e cadastro automático (23/12)
 - 1.13.0 · Relógio do Google (Apps Script v3) chama o envio; o do GitHub virou reserva. Horários: 6h Lactotropin do dia, 7h secagem e parto do dia, 12h vésperas. Um aviso por assunto. Cartão "Receba os avisos da fazenda" (Ativar / Agora não / Não quero receber) com nome; o celular se cadastra e se recadastra sozinho na aba `avisos` da planilha.

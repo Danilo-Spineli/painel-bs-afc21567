@@ -5,6 +5,7 @@
  const mostra=v=>{const q=document.getElementById('q');q.value=v;q.dispatchEvent(new Event('input'));const t=document.querySelector('[role=tab][data-tab="vaca"]')||[...document.querySelectorAll('[role=tab]')].find(x=>/Vaca/.test(x.textContent));if(t)t.click();scrollTo({top:0});const h=document.querySelector('#cow h3,#ficha h3');return !!h&&h.textContent.trim()===v};
  // toque numa vaca da linhagem: abre a ficha; se ela ainda não tem ficha no app, abre a linhagem dela
  const vai=v=>{document.querySelectorAll('.lin').forEach(x=>x.remove());
+  if(window.abreFicha&&(CT.has(v)||GE.has(v)))return window.abreFicha(v); // tela do rebanho
   if((CT.has(v)||REP&&GE.has(v))&&mostra(v))return;
   if(!REP&&GE.has(v)){try{sessionStorage.setItem('abre_vaca',v)}catch(e){}location.href='reproducao.html#vaca';return}
   abre(v)};
@@ -30,10 +31,11 @@
   const d=document.createElement('div');d.className='lin';d.setAttribute('role','dialog');d.setAttribute('aria-label','Linhagem da '+v);
   d.innerHTML=`<div class="in"><div class="hd"><h2>Linhagem da ${v}</h2><button class="menubtn" aria-label="Fechar">✕</button></div><ol>${c.map((k,i)=>{const e=L[k];return `<li class="${e&&e[1]?'':'fora'}"><small>${i?G[i]||i+'ª geração':'Ela'}</small><span>${num(k,v)}<i>${[e&&e[2],e&&!e[1]?'saiu':''].filter(Boolean).join(' · ')}</i></span></li>`}).join('')}</ol>${f.length?`<div class="fi"><small>Filhas</small>${f.map(k=>`<span>${num(k,v)}${L[k][1]?'':'<i style="margin-left:4px">saiu</i>'}</span>`).join('')}</div>`:''}</div>`;
   const fecha=()=>d.remove();d.onclick=e=>{const k=e.target.closest('.vai');if(k)return vai(k.dataset.k);if(e.target===d||e.target.closest('.menubtn'))fecha()};document.body.append(d)};
+ window.abreLinhagem=abre;
  const poe=()=>['cow','ficha'].forEach(id=>{const f=document.getElementById(id);if(!f||f.querySelector('.lin-b'))return;const h=f.querySelector('h3'),v=h&&h.textContent.trim();if(!v||!L[v]||!L[v][1])return;
   const p=[...f.querySelectorAll('p.note')].find(x=>x.textContent.startsWith('Raça:'));if(!p)return;const b=document.createElement('button');b.className='lin-b';b.textContent='Linhagem ›';b.onclick=()=>abre(v);p.append(' ',b)});
  const pega=(u,f)=>fetch(u,{cache:'no-store'}).then(r=>r.json()).then(f).catch(()=>{});
  Promise.all([pega('dados.json',d=>[...d.vac,...(REP?d.sem_reg||[]:[])].forEach(c=>CT.add(c.v))),pega('reproducao.json',d=>d.gestantes.forEach(g=>GE.add(g.v)))]).then(()=>{let v='';try{v=sessionStorage.getItem('abre_vaca')||'';sessionStorage.removeItem('abre_vaca')}catch(e){}
-  if(v&&REP){let n=0;const t=setInterval(()=>{if(document.querySelector('#ficha h3')||++n>40){clearInterval(t);mostra(v)}},100)}});
+  if(v&&!window.abreFicha){let n=0;const t=setInterval(()=>{if(document.querySelector('#ficha h3,#cow h3')||++n>40){clearInterval(t);mostra(v)}},100)}});
  fetch('linhagem.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{L=j;new MutationObserver(poe).observe(document.querySelector('main'),{childList:true,subtree:true});poe()}).catch(()=>{});
 })();

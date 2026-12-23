@@ -3,6 +3,17 @@
  const OP=[['sistema','Sistema','segue o celular'],['light','Claro',''],['dark','Escuro','']];
  const atual=()=>{try{return localStorage.getItem('tema')||'sistema'}catch(e){return 'sistema'}};
  const aplica=t=>{const r=document.documentElement;if(t==='sistema')delete r.dataset.theme;else r.dataset.theme=t};
+ // entrada escondida do rebanho do Danilo: tocar e segurar o trevo do topo
+ window.addEventListener('DOMContentLoaded',()=>{
+  const im=document.querySelector('.trevo');if(!im||/rebanho/.test(location.pathname))return;
+  // o toque cai na área em volta, não na imagem: assim o Chrome não abre "copiar/compartilhar imagem"
+  const tv=document.createElement('span');tv.style.cssText='flex:none;display:flex;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent';
+  im.replaceWith(tv);tv.appendChild(im);im.draggable=false;im.style.pointerEvents='none';
+  let t=0;const para=()=>{clearTimeout(t);t=0};
+  tv.addEventListener('contextmenu',e=>e.preventDefault());
+  tv.addEventListener('pointerdown',()=>{para();t=setTimeout(()=>{try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}location.href='rebanho.html'},700)});
+  ['pointerup','pointercancel','pointerleave'].forEach(n=>tv.addEventListener(n,para));
+ });
  window.addEventListener('DOMContentLoaded',()=>{
   const inn=document.querySelector('#sheet .in');if(!inn)return;
   const box=document.createElement('div');box.style.cssText='display:grid;gap:8px;margin-top:10px';
