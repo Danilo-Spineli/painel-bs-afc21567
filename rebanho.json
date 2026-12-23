@@ -80,6 +80,7 @@
   ],
   "281": [
    "Filha mais nova da Serena",
+   "Filha do touro Blitz Jinx, Holandês PO",
    "Fez 62 L com só duas ordenhas por dia, e foi a melhor vaca da fazenda"
   ],
   "443": [
@@ -233,5 +234,66 @@
  },
  "nao_compara": {
   "726": "perdeu a cria"
+ },
+ "raca": {
+  "625": "15/16 HO,GL"
+ },
+ "raca_calc": {
+  "222": [
+   "7/8 HO,GL",
+   "pelas filhas 625 e 626"
+  ],
+  "245": [
+   "7/8 HO,GL",
+   "pela filha 348 e pela 373"
+  ],
+  "281": [
+   "7/8 HO,GL",
+   "pela 443 e pelo touro Luther King, 3/4"
+  ],
+  "348": [
+   "15/16 HO,GL",
+   "pela filha 705"
+  ],
+  "373": [
+   "15/16 HO,GL",
+   "pela neta 652"
+  ],
+  "430": [
+   "27/32 HO,GL",
+   "pelas filhas 593 e 638"
+  ],
+  "443": [
+   "13/16 HO,GL",
+   "pelas filhas 665 e 710"
+  ],
+  "468": [
+   "7/8 HO,JE",
+   "pela filha 636"
+  ],
+  "505": [
+   "7/8 HO,GL",
+   "pelas filhas 761 e 819"
+  ],
+  "573": [
+   "31/32 HO,GL",
+   "pela filha 652"
+  ],
+  "584": [
+   "15/16 HO,GL",
+   "pela filha 756"
+  ],
+  "588": [
+   "15/16 HO,JE",
+   "pelas filhas 668 e 709"
+  ],
+  "611": [
+   "15/16 HO,GL",
+   "pela mãe, a 281"
+  ],
+  "38": [
+   "3/4 HO,GL",
+   "pela filha 281, de touro Holandês PO"
+  ]
  }
 }
