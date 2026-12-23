@@ -1,6 +1,205 @@
 {
-"fase":{"838":"novilha"},
-"nasc":{"872":"26/01/2026","880":"14/02/2026","883":"22/02/2026","886":"06/03/2026","893":"21/03/2026","903":"05/04/2026","907":"23/04/2026","920":"05/06/2026","924":"11/06/2026"},
-"cria":{"625":"macho","726":"perdeu a cria"},
-"obs":{"626":["Campeã de torneio com 92 kg de leite"],"726":["Entrou em leite com menos de 5 meses de gestação; não comparar a produção desta lactação"],"838":["Inseminada em 02/12/2026, falta confirmar. Se pegar, parto previsto para 03/09/2027"]}
+ "fase": {
+  "838": "novilha"
+ },
+ "nasc": {
+  "854": "16/01/2026",
+  "872": "26/01/2026",
+  "880": "14/02/2026",
+  "883": "22/02/2026",
+  "886": "06/03/2026",
+  "893": "21/03/2026",
+  "903": "05/04/2026",
+  "907": "23/04/2026",
+  "920": "05/06/2026",
+  "924": "11/06/2026"
+ },
+ "cria": {
+  "625": "macho",
+  "652": "fêmea 880, morreu depois"
+ },
+ "obs": {
+  "726": [
+   "Depois de parir a 854, perdeu a cria seguinte. Não comparar a produção desta lactação"
+  ],
+  "838": [
+   "Inseminada em 02/12/2026, falta confirmar. Se pegar, parto previsto para 03/09/2027"
+  ]
+ },
+ "hist": {
+  "38": [
+   "A matriarca. Foi a melhor e mais produtiva do curral na época dela",
+   "Tinha uma irmã gêmea, a Pantera (36), e deixou seis filhas: Xuxa, Cinderela, as gêmeas Princesa e 223, a 245 e a Serena II"
+  ],
+  "167": [
+   "Segunda filha da Serena, com um touro Jersey",
+   "Trouxe mais sólidos no leite (gordura e proteína) e precocidade para toda a família"
+  ],
+  "467": [
+   "Gêmea da 468. Foi vendida por engano, e no lugar dela veio a Pérola"
+  ],
+  "468": [
+   "Gêmea da 467"
+  ],
+  "222": [
+   "No auge, foi a melhor vaca do rebanho",
+   "Gêmea da 223, e repetiu o feito da mãe: teve as gêmeas 625 e 626"
+  ],
+  "223": [
+   "Gêmea da Princesa"
+  ],
+  "625": [
+   "Era a campeã de leite da fazenda em fevereiro de 2026, com mais de 72 L em três ordenhas",
+   "Gêmea da 626"
+  ],
+  "626": [
+   "Campeã do 4º Torneio Leiteiro de Ceres, com 91,15 kg em 28/05/2026",
+   "Dona do maior recorde de produção da fazenda",
+   "Gêmea da 625"
+  ],
+  "726": [
+   "Filha da 626, campeã de torneio"
+  ],
+  "893": [
+   "Filha da 626, campeã de torneio"
+  ],
+  "854": [
+   "Neta da 626, campeã de torneio"
+  ],
+  "863": [
+   "Filha da 625, campeã em fevereiro de 2026"
+  ],
+  "281": [
+   "Filha mais nova da Serena",
+   "Fez 62 L com só duas ordenhas por dia, e foi a melhor vaca da fazenda"
+  ],
+  "443": [
+   "Nasceu com a pelagem e as pintas iguais às da mãe, a Serena II",
+   "Filha do touro Luther King, filho da recordista Quartinha"
+  ],
+  "348": [
+   "Matriz de ótimos volumes de leite. Mãe da Pantera e da 705"
+  ],
+  "373": [
+   "Recordista: passou dos 70 L no auge"
+  ],
+  "430": [
+   "Foi a número um da fazenda no tempo dela",
+   "Filha do touro Luther King. O nome homenageia a Pantera (36), irmã gêmea da Serena"
+  ],
+  "652": [
+   "Primeira vaca Pura por Cruzamento (PC) da linhagem, neta da recordista 373"
+  ],
+  "753": [
+   "Filha da 652, a primeira PC, e já acima dela em genética: 127/128 de sangue Holandês"
+  ],
+  "505": [
+   "Veio de fora para o lugar da 467, vendida por engano",
+   "3º lugar no Torneio Estadual de Desenvolvimento de Bezerras (0 a 60 dias), ganhando mais de 900 g por dia"
+  ],
+  "872": [
+   "Filha da 753 e neta da 652. Também já está acima da 652 em genética"
+  ]
+ },
+ "gemeas": [
+  "38",
+  "222",
+  "223",
+  "467",
+  "468",
+  "625",
+  "626"
+ ],
+ "sangue": {
+  "Sangue Jersey": [
+   "167"
+  ],
+  "Genética Quartinha": [
+   "430",
+   "443"
+  ],
+  "Holandês PC": [
+   "652"
+  ]
+ },
+ "capitulos": [
+  {
+   "t": "Serena e suas seis filhas",
+   "p": [
+    "Esta história tem uma protagonista absoluta: a matriz Serena (38). Ela puxou a fila de produção desde o início e chegou a ser a melhor e mais produtiva de todo o curral em sua época. Tinha uma irmã gêmea, a Pantera (36), e deixou seis fêmeas.",
+    "Pela regra da fazenda, a numeração segue a ordem de nascimento. A primeira bezerra foi a Xuxa, que acabou perdendo a numeração. Depois vieram a Cinderela (167), as gêmeas Princesa (222) e 223, a 245 e, por fim, a Serena II (281). Foram elas que formaram os galhos principais da família."
+   ]
+  },
+  {
+   "t": "O sangue Jersey da Cinderela",
+   "f": "167",
+   "p": [
+    "Segunda filha da fundadora, a 167 começou a ramificação com um diferencial: era filha da Serena com um touro Jersey. O cruzamento trouxe níveis fantásticos de sólidos (gordura e proteína) para a descendência, e também precocidade reprodutiva.",
+    "Esse sangue Jersey diluído corre firme até hoje em vacas eficientes, como a 636 e a 716."
+   ]
+  },
+  {
+   "t": "A chegada da Pérola",
+   "f": "505",
+   "p": [
+    "Pelo ramo da 167 nasceram as gêmeas 467 e 468. Por um engano comercial, a 467 acabou vendida. Para preencher a vaga, entrou uma bezerra de outra origem: a Pérola (505).",
+    "Ela participou de um Torneio Estadual de Desenvolvimento de Bezerras (fase de 0 a 60 dias) e, com o manejo rigoroso da fazenda, ganhou em média mais de 900 gramas por dia. Subiu ao pódio em 3º lugar, à frente de bezerras de uma fazenda gigantesca e renomada no estado, e formou uma das bases sólidas do curral."
+   ]
+  },
+  {
+   "t": "A Princesa e o vigor das gêmeas",
+   "f": "222",
+   "p": [
+    "A 222 provou rapidamente seu valor no balde e foi a melhor do rebanho no seu auge. Repetiu o feito da mãe e teve um parto gemelar de fêmeas: a 625 e a 626.",
+    "A capacidade produtiva atravessou o tempo intacta. Em fevereiro de 2026 a 625 era a campeã de leite da fazenda inteira, passando dos 72 litros nas três ordenhas.",
+    "Em 28/05/2026 foi a vez da irmã: a 626 venceu o 4º Torneio Leiteiro de Ceres com 91,15 kg, o maior recorde de produção da fazenda.",
+    "Ser a líder dentro da fazenda já é uma disputa e tanto, às vezes mais concorrida que o próprio torneio: quase toda vez, a segunda colocada da fazenda também teria vencido."
+   ]
+  },
+  {
+   "t": "Serena II e o recorde de duas ordenhas",
+   "f": "281",
+   "p": [
+    "A filha mais nova da matriarca assumiu o protagonismo absoluto. Na época de apenas duas ordenhas diárias, a Serena II fez 62 litros de leite e virou a melhor vaca da fazenda.",
+    "A filha dela, a Serena III (443), nasceu com a pelagem e as pintas idênticas às da mãe. Era filha do touro Luther King, usado para trazer a qualidade leiteira da mãe dele, a Quartinha: uma Girolando histórica, recordista mundial, famosa por passar dos 76 litros em torneios leiteiros em 2006.",
+    "Essa linhagem segue viva em matrizes como a 665 e a 710."
+   ]
+  },
+  {
+   "t": "Os recordes da família 245",
+   "f": "245",
+   "p": [
+    "Depois do auge da Serena II, a linhagem da 245 mostrou sua força com uma sequência de vacas espetaculares. Dela veio a 348, que sustentou ótimos volumes de leite.",
+    "Os grandes picos vieram logo depois. A 373 quebrou barreiras e passou dos 70 litros no auge. Ao mesmo tempo despontou a Pantera (430), batizada em homenagem à irmã da fundadora. Filha do Luther King com a 348, juntou a herança da avó Quartinha com a da bisavó Serena e também foi a número um da fazenda em seu tempo."
+   ]
+  },
+  {
+   "t": "A 652 e o Holandês PC",
+   "f": "245",
+   "p": [
+    "O trabalho focado em volume e qualidade foi sendo lapidado com touros Holandeses PO. Geração após geração, o sangue foi refinado até o nascimento da 652, neta da 373.",
+    "Ela é a primeira vaca Pura por Cruzamento (PC) da linhagem: o padrão da raça Holandesa moldado para a alta produção da fazenda. E a evolução continua: a filha 753 e a neta 872 já estão acima dela em genética."
+   ]
+  }
+ ],
+ "torneio": [
+  "626"
+ ],
+ "campea": [
+  "38",
+  "222",
+  "281",
+  "373",
+  "430",
+  "625",
+  "626"
+ ],
+ "genetica": [
+  "652",
+  "753",
+  "872"
+ ],
+ "premio": {
+  "505": "3º lugar em torneio de bezerras"
+ }
 }

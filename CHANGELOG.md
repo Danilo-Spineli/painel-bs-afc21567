@@ -8,12 +8,13 @@ Formato **maior.média.menor** (versionamento semântico), só para controle int
 
 O número `painel-vN` do `sw.js` é outra coisa: é o contador da cópia guardada no celular (sobe a cada mudança que o celular precisa baixar).
 
-**Versão atual: 2.0.0** (23/12/2026)
+**Versão atual: 2.1.0** (23/12/2026)
 
 Ideia para depois: o rebanho (bezerras, novilhas e famílias) para a fazenda toda.
 
 ## 2.0 · Rebanho do Danilo (23/12)
 O app nasceu como controle de leite e foi juntando Reprodução (1.1), Lactotropin (1.4), avisos (1.3 e 1.13) e linhagem (1.10). Com o rebanho, que pela primeira vez traz bezerras, partos e famílias, deixa de ser só de leite.
+- 2.1.0 · Família: Árvore geral (todas juntas, com botão Girar que abre em tela cheia deitada, mesmo com a rotação do celular travada), Por famílias (Completa / Na fazenda) e Histórias (7 capítulos, texto do Danilo). Tocar num animal acende a linha dele e abre o resumo. Destaques com estrela (torneio, produção, genética, prêmio; o motivo fica na ficha) e estrela vazada para filha de destaque que ainda não pariu. História recolhida também na ficha do Controle e da Reprodução. Correção: a 854 nasceu do parto de 16/01/2026 da 726 (a cria perdida foi a seguinte); 880 morreu depois; some o "cria sem registro".
 - 2.0.0 · Tela `rebanho.html`, sem item no menu: abre ao tocar e segurar o trevo do topo (`tema.js`). Resumo (próximas datas, último parto e cria), Animais (em leite, secas, novilhas, bezerras), Leite (qualquer controle; compara com DEL parecido = até 30 dias de diferença, lote e fazenda) e Família (árvore clicável, completa ou só quem está na fazenda; matriarca Serena 38). Dados próprios em `rebanho.json` (nascimento = parto da mãe no Prodap, cria, observações, fase); mãe e situação em `linhagem.json`; lista em `minhas.json`.
 
 ## 1.13 · Avisos na hora e cadastro automático (23/12)

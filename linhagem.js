@@ -11,7 +11,9 @@
   abre(v)};
  const num=(k,eu)=>{const e=L[k];return e&&e[1]&&k!==eu?`<button class="vai" data-k="${k}">${k} ›</button>`:`<b>${k}</b>`};
  const st=document.createElement('style');
- st.textContent=`.lin-b{font:inherit;font-weight:700;color:#a87a1f;background:none;border:0;padding:8px 6px;margin:-8px 0;cursor:pointer;white-space:nowrap}
+ st.textContent=`.cow .hs,.ficha .hs{border-radius:9px;background:#a87a1f1a;font-size:.95rem;line-height:1.4}.cow .hs summary,.ficha .hs summary{list-style:none;display:flex;justify-content:space-between;padding:10px 12px;font-weight:700;color:#a87a1f;cursor:pointer}.hs summary::-webkit-details-marker{display:none}.cow .hs summary::after,.ficha .hs summary::after{content:'▾'}.cow .hs p,.ficha .hs p{margin:0;padding:0 12px 8px}
+:root[data-theme="dark"] .hs summary{color:#d4a94e!important}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .hs summary{color:#d4a94e!important}}
+.lin-b{font:inherit;font-weight:700;color:#a87a1f;background:none;border:0;padding:8px 6px;margin:-8px 0;cursor:pointer;white-space:nowrap}
 :root[data-theme="dark"] .lin-b{color:#d4a94e}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .lin-b{color:#d4a94e}}
 .lin{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
 .lin .in{background:var(--bg);width:min(560px,100%);max-height:82vh;overflow-y:auto;border-radius:16px 16px 0 0;border-top:3px solid #a87a1f;padding:16px 18px calc(env(safe-area-inset-bottom,0px) + 22px)}
@@ -31,11 +33,15 @@
   const d=document.createElement('div');d.className='lin';d.setAttribute('role','dialog');d.setAttribute('aria-label','Linhagem da '+v);
   d.innerHTML=`<div class="in"><div class="hd"><h2>Linhagem da ${v}</h2><button class="menubtn" aria-label="Fechar">✕</button></div><ol>${c.map((k,i)=>{const e=L[k];return `<li class="${e&&e[1]?'':'fora'}"><small>${i?G[i]||i+'ª geração':'Ela'}</small><span>${num(k,v)}<i>${[e&&e[2],e&&!e[1]?'saiu':''].filter(Boolean).join(' · ')}</i></span></li>`}).join('')}</ol>${f.length?`<div class="fi"><small>Filhas</small>${f.map(k=>`<span>${num(k,v)}${L[k][1]?'':'<i style="margin-left:4px">saiu</i>'}</span>`).join('')}</div>`:''}</div>`;
   const fecha=()=>d.remove();d.onclick=e=>{const k=e.target.closest('.vai');if(k)return vai(k.dataset.k);if(e.target===d||e.target.closest('.menubtn'))fecha()};document.body.append(d)};
+ // História (rebanho.json) recolhida na ficha da vaca do Danilo
+ let HI={};const hist=()=>['cow','ficha'].forEach(id=>{const f=document.getElementById(id);if(!f||f.querySelector('.hs'))return;const h=f.querySelector('h3'),v=h&&h.textContent.trim();if(!v||!HI[v])return;
+  const d=document.createElement('details');d.className='hs';d.innerHTML='<summary>História</summary>'+HI[v].map(x=>`<p>${x}</p>`).join('');const p=[...f.querySelectorAll('p.note')].find(x=>x.textContent.startsWith('Raça:'));p?p.after(d):f.append(d)});
  window.abreLinhagem=abre;
  const poe=()=>['cow','ficha'].forEach(id=>{const f=document.getElementById(id);if(!f||f.querySelector('.lin-b'))return;const h=f.querySelector('h3'),v=h&&h.textContent.trim();if(!v||!L[v]||!L[v][1])return;
   const p=[...f.querySelectorAll('p.note')].find(x=>x.textContent.startsWith('Raça:'));if(!p)return;const b=document.createElement('button');b.className='lin-b';b.textContent='Linhagem ›';b.onclick=()=>abre(v);p.append(' ',b)});
  const pega=(u,f)=>fetch(u,{cache:'no-store'}).then(r=>r.json()).then(f).catch(()=>{});
  Promise.all([pega('dados.json',d=>[...d.vac,...(REP?d.sem_reg||[]:[])].forEach(c=>CT.add(c.v))),pega('reproducao.json',d=>d.gestantes.forEach(g=>GE.add(g.v)))]).then(()=>{let v='';try{v=sessionStorage.getItem('abre_vaca')||'';sessionStorage.removeItem('abre_vaca')}catch(e){}
   if(v&&!window.abreFicha){let n=0;const t=setInterval(()=>{if(document.querySelector('#ficha h3,#cow h3')||++n>40){clearInterval(t);mostra(v)}},100)}});
+ if(document.getElementById('cow')||REP)pega('rebanho.json',j=>{HI=j.hist||{};new MutationObserver(hist).observe(document.querySelector('main'),{childList:true,subtree:true});hist()});
  fetch('linhagem.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{L=j;new MutationObserver(poe).observe(document.querySelector('main'),{childList:true,subtree:true});poe()}).catch(()=>{});
 })();

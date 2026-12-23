@@ -221,8 +221,30 @@ details.read .body p{margin:0}
 .gen g[data-lin]{cursor:pointer}.gen rect{stroke-width:1.5}.gen text{text-anchor:middle;font-family:var(--display);font-weight:700;font-size:17px;fill:var(--fg)}.gen text.nm{font:600 9.5px var(--body);fill:var(--muted)}
 .gen .leite rect{fill:var(--accent);stroke:var(--accent)}.gen .leite text{fill:var(--surface)}
 .gen .seca rect{fill:var(--old);stroke:var(--old)}.gen .novilha rect{fill:var(--accent-soft);stroke:var(--accent)}
-.gen .nova rect{fill:#a87a1f33;stroke:#a87a1f}.gen .fora rect{fill:none;stroke:var(--muted);stroke-dasharray:3 3;opacity:.7}.gen .fora text{fill:var(--muted);font-size:15px}.gen .fora text.nm{font-size:10.5px}
-.gen g,.gen .lg{transition:opacity .2s}.gen.foco g:not(.on){opacity:.22}.gen.foco .lg:not(.on){opacity:.12}.gen.foco .lg.on{stroke:#a87a1f;stroke-width:3;opacity:1}.gen g.eu rect{stroke:#a87a1f;stroke-width:3.5}
+.gen .nova rect{fill:#a87a1f33;stroke:#a87a1f}.gen .fora rect{fill:none;stroke:var(--muted);stroke-dasharray:3 3;opacity:.7}.gen.ger text{font-size:15px}.gen.ger .fora text{font-size:13.5px}.gen.ger text.nm,.gen.ger .fora text.nm{font-size:9.5px}
+.rola{overflow-x:auto;margin:6px -14px 0;padding:0 14px 6px;-webkit-overflow-scrolling:touch}.rola .gen{width:var(--w);max-width:none}
+.gtit{display:flex;justify-content:space-between;align-items:center;gap:10px}.girar{display:inline-flex;align-items:center;gap:7px;padding:9px 13px}
+.giro{position:fixed;z-index:50;background:var(--bg);display:flex;flex-direction:column;gap:4px;padding:8px 14px}
+@media(orientation:portrait){.giro{top:0;left:0;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}}
+@media(orientation:landscape){.giro{inset:0}}
+.gcab{display:flex;align-items:center;gap:16px;flex:none}.gcab b{font:700 1.15rem var(--display)}.gcab .leg{gap:6px 11px;margin:0;flex:1;flex-wrap:nowrap;font-size:.82rem}.gcab .fx{padding:7px 12px;font-size:.88rem}
+.gsv{flex:1;min-height:0}.gsv .gen{width:100%;height:100%;margin:0}
+.giro .bal{left:auto;right:12px;top:54px;bottom:auto;width:265px;margin:0;padding:10px 12px;gap:5px}.giro .bal{max-height:calc(100% - 62px);overflow-y:auto}.lk{white-space:nowrap}
+.giro .bal.esq{right:auto;left:12px}.giro .bal p{font-size:.88rem}.giro .bal .a1 .br{font-size:1.35rem}
+.gen{overflow:visible}.gen .es.pt circle{fill:var(--surface);stroke:#d9a02b}.gen .es.pt path{fill:none;stroke:#b98012;stroke-width:2.4}.tr .pt{background:none;box-shadow:inset 0 0 0 1.5px #d9a02b;color:var(--fg)}
+.gen .es circle{fill:#d9a02b;stroke:var(--surface);stroke-width:1.8}.gen .es path{fill:#2b2008}.gen .es{animation:none!important}.gen.foco g.on .es,.gen.foco .on .es{opacity:1!important}
+.hs{border-radius:9px;background:#a87a1f1a;font-size:.95rem;line-height:1.4;cursor:default}.hs summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:9px 12px;font-weight:700;color:#a87a1f;cursor:pointer}.hs summary::-webkit-details-marker{display:none}.hs summary::after{content:"▾";transition:transform .15s}.hs[open] summary::after{transform:rotate(180deg)}.hs p{margin:0!important;padding:0 12px 7px}
+:root[data-theme="dark"] .hs summary{color:#d4a94e}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .hs summary{color:#d4a94e}}
+.tr .ic{vertical-align:-2px;margin-right:4px}
+.tr{display:flex;flex-wrap:wrap;gap:5px}.tr span{font-size:.8rem;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--neutral-bg);color:var(--muted)}.tr .c{background:#d9a02b;color:#2b2008}
+.seg.tres{grid-template-columns:repeat(3,1fr)}.seg.tres button{padding:11px 3px}
+.cap{background:var(--surface);border:1px solid var(--line);border-radius:12px}.cap summary{list-style:none;display:flex;align-items:center;gap:11px;padding:13px 14px;font:700 1.12rem/1.2 var(--display);cursor:pointer}.cap summary::-webkit-details-marker{display:none}.cap summary i{font:700 .9rem var(--body);width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;background:#a87a1f;color:#fff}
+.cap>div{padding:0 16px 15px}.cap p{margin:0 0 10px;line-height:1.5}
+.leg>span,.lc{white-space:nowrap}.ld{display:inline-flex;gap:10px;align-items:center}.ld b{color:var(--fg);font:700 .85rem var(--body)!important}
+.lc svg{color:#d9a02b;vertical-align:-2px;margin-right:4px}
+.gen g rect.tq{fill:transparent;stroke:none;animation:none}
+.gen .fora text{fill:var(--muted);font-size:15px}.gen .fora text.nm{font-size:10.5px}
+.gen g,.gen .lg{transition:opacity .2s}.gen.foco g:not(.on){opacity:.22}.gen.foco .lg:not(.on){opacity:.12}.gen.foco .lg.on{stroke:#a87a1f;stroke-width:3;opacity:1}.gen g.eu rect:not(.tq){stroke:#a87a1f;stroke-width:3.5}
 .gen .pulo{stroke-dasharray:4 4}
 @media(prefers-reduced-motion:no-preference){.gen:not(.foco) g,.gen:not(.foco) .lg{animation:nasce .32s ease both;animation-delay:var(--d,0ms)}@keyframes nasce{from{opacity:0;transform:translateY(-8px)}}}
 .gen g[data-a]{cursor:pointer}.gen g[data-a]:focus{outline:none}.gen g[data-a]:focus-visible rect{stroke-width:3.5}
@@ -230,6 +252,7 @@ details.read .body p{margin:0}
 .bal p{margin:0;font-size:.95rem;line-height:1.4}.bal p i{font-style:normal;color:var(--muted)}.bal .a1{display:flex;align-items:baseline;gap:10px}.bal .a1 .br{font:700 1.6rem/1 var(--display)}.bal .a1 .note{flex:1}
 .bal .bt{display:flex;gap:8px}.bal button{font:700 .95rem var(--body);padding:10px 14px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}.bal .bt button{flex:1}.bal .bt .pri{background:var(--accent);border-color:var(--accent);color:var(--surface)}.bal .x{padding:6px 11px}
 .tabbar .ico{height:26px;display:grid;place-items:center}
+.filt{display:flex;gap:8px;margin:10px 0 4px}.filt .chip{padding:7px 14px;font-size:.92rem}
 .leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem;color:var(--muted);margin-top:8px}.leg i{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:5px;vertical-align:-2px;border:1.5px solid}
 .fams{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.din{font:700 .92rem var(--body);color:#a87a1f;border-bottom:2px solid #a87a1f;padding-bottom:4px;text-align:center}.din.fora{border:0}
 :root[data-theme="dark"] .din{color:#d4a94e}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .din{color:#d4a94e}}
@@ -265,7 +288,7 @@ fx('controles/lista.json').catch(()=>[]).then(L=>{
 const DEL_PERTO=30; // "DEL parecido": vacas da fazenda com até 30 dias de diferença, sem contar ela mesma
 const media=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
 Promise.all([fx('minhas.json'),fx('linhagem.json').catch(()=>({})),fx('dados.json'),fx('reproducao.json'),fx('controles/lista.json').catch(()=>[]),fx('rebanho.json').catch(()=>({}))]).then(async([M,F,D,R,L,X])=>{
- const FA=X.fase||{}, NA=X.nasc||{}, CR=X.cria||{}, OB=X.obs||{};
+ const FA=X.fase||{}, NA=X.nasc||{}, CR=X.cria||{}, OB=X.obs||{}, HI=X.hist||{}, DE=new Set(X.genetica||[]), TO=new Set(X.torneio||[]), PR=X.premio||{}, CA=new Set(X.campea||[]), GE=new Set(X.gemeas||[]), SG=X.sangue||{}, CP=X.capitulos||[];
  const ant=(await Promise.all(L.slice(1).map(c=>fx('controles/'+c.id+'.json').then(K=>Object.assign(K,{id:c.id})).catch(()=>null)))).filter(Boolean).reverse();
  const CS=[...ant,D]; // do mais antigo para o atual
  const G=Object.fromEntries(R.gestantes.map(g=>[g.v,g])), S=Object.fromEntries(R.secar.map(s=>[s.v,s]));
@@ -300,9 +323,17 @@ Promise.all([fx('minhas.json'),fx('linhagem.json').catch(()=>({})),fx('dados.jso
  const pariu=v=>C[v]||(G[v]&&G[v].partos>0)||CS.some(K=>na(K,v));
  const pelodel=v=>{const c=C[v];if(!c||c.de==null)return null;const d=toD(D.cfg.data_iso.split('-').reverse().join('/'));d.setDate(d.getDate()-c.de);return d.toLocaleDateString('pt-BR')}; // sem data no Prodap: conta pelo DEL do controle
  const ult=v=>G[v]&&G[v].ult||pelodel(v);
- const cria=v=>{const u=ult(v),f=u&&Object.keys(F).find(k=>F[k][0]===v&&NA[k]===u);return f?`fêmea ${f}${F[f][1]?'':' (saiu)'}`:CR[v]||null};
- const parto=v=>pariu(v)?`<p><i>Último parto</i> ${ult(v)?curta(ult(v)):'data a confirmar'} · <i>cria</i> ${cria(v)||'<i>sem registro</i>'}</p>`:'';
- const obs=v=>(OB[v]||[]).map(o=>`<div class="obs">${o}</div>`).join('');
+ const cria=v=>{const u=ult(v),f=u&&Object.keys(F).find(k=>F[k][0]===v&&NA[k]===u);return CR[v]||(f?`fêmea ${f}${F[f][1]?'':' (saiu)'}`:null)};
+ const parto=v=>pariu(v)&&(ult(v)||cria(v))?`<p><i>Último parto</i> ${[ult(v)&&curta(ult(v)),cria(v)].filter(Boolean).join(' · ')}</p>`:'';
+ // destaques: troféu = torneio; coroa = produção (campeã da fazenda no tempo dela); estrela = genética
+ const IC={t:'M7 3.500h10v2.300h3.200c0 3.700-1.500 5.800-4 6.100-.7 1.300-1.700 2.100-2.900 2.400v2.700h3v3.300H7.700V17h3v-2.700c-1.200-.3-2.200-1.100-2.900-2.400-2.500-.3-4-2.400-4-6.100H7z',c:'M3 7.200l4.600 3.900L12 4l4.400 7.100L21 7.200l-1.700 12.300H4.700z',e:'M12 2.500l2.900 6.100 6.600.9-4.800 4.600 1.200 6.600L12 17.500l-5.900 3.200 1.200-6.600L2.500 9.500l6.600-.9z'};
+ const ic=(k,t=15)=>`<svg class="ic" viewBox="0 0 24 24" width="${t}" height="${t}" fill="currentColor" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
+ const dest=v=>!!PR[v]||TO.has(v)||CA.has(v)||DE.has(v);
+ // regra do Danilo: filha de destaque que ainda não pariu = destaque em potencial (some sozinha quando vira vaca)
+ const pot=v=>!dest(v)&&M.includes(v)&&['nova','novilha'].includes(grupo(v))&&F[v]&&dest(F[v][0]);
+ const marca=v=>dest(v)?'e':pot(v)?'p':''; // na árvore é sempre estrela (cheia ou vazada); o motivo fica na ficha
+ const tracos=v=>{const a=[];if(TO.has(v))a.push([ic('t',14)+'Campeã de torneio']);if(PR[v])a.push([ic('t',14)+PR[v]]);if(CA.has(v))a.push([ic('c',14)+'Campeã da fazenda']);if(DE.has(v))a.push([ic('e',14)+'Destaque em genética']);if(pot(v))a.push({p:`<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${IC.e}"/></svg>Destaque em potencial · filha da ${F[v][0]}`});if(GE.has(v))a.push('Gêmea');const L=new Set();let x=v,n=0;while(x&&n++<15){L.add(x);x=F[x]&&F[x][0]}Object.entries(SG).forEach(([k,r])=>{if(r.some(m=>L.has(m)))a.push(k)});return a.length?`<div class="tr">${a.map((t,i)=>`<span${Array.isArray(t)?' class="c"':t.p?' class="pt"':''}>${t.p||t}</span>`).join('')}</div>`:''};
+ const obs=v=>tracos(v)+(HI[v]?`<details class="hs"><summary>História</summary>${HI[v].map(h=>`<p>${h}</p>`).join('')}</details>`:'')+(OB[v]||[]).map(o=>`<div class="obs">${o}</div>`).join('');
  const idade=v=>{if(!NA[v])return '';const n=toD(NA[v]);let m=(hoje.getFullYear()-n.getFullYear())*12+hoje.getMonth()-n.getMonth();if(hoje.getDate()<n.getDate())m--;return m+(m===1?' mês':' meses')};
  const prenhe=v=>{const g=G[v],s=S[v];return `<p>${g?`<i>Prenhe</i> ${g.touro} · <i>parto</i> ${curta(g.parto)}${s&&grupo(v)==='leite'?` · <i>secar</i> ${curta(s.sec)}`:''}`:'<i>Não consta como prenhe no Prodap</i>'}</p>`};
  const caixa=(v,h)=>`<div class="an"${grupo(v)==='nova'||!C[v]&&!G[v]&&!CS.some(K=>na(K,v))?` data-lin="${v}"`:` data-v="${v}"`}>${h}</div>`;
@@ -324,29 +355,46 @@ Promise.all([fx('minhas.json'),fx('linhagem.json').catch(()=>({})),fx('dados.jso
  // árvore: matriarca no alto, cada geração uma linha; a mãe fica no meio das filhas
  // só vivas: tira quem saiu; se sobrar viva abaixo de uma que saiu, liga na ancestral viva mais próxima (tracejado)
  let vivas=false;
+ const estrela=(v,x,y)=>{const k=marca(v);return k?`<g class="es${k==='p'?' pt':''}" transform="translate(${x-12} ${y-9}) scale(.8)"><circle cx="12" cy="12" r="12"/><path transform="translate(3.4 3.2) scale(.72)" d="${IC.e}"/></g>`:''};
  const kviva=v=>filhas(v).flatMap(c=>MS.has(c)?[{v:c}]:kviva(c).map(x=>({v:x.v,pulo:1})));
  const arvore=r=>{const N=[],W=358,kids=v=>vivas?kviva(v):filhas(v).filter(temviva).map(v=>({v}));let col=0,fundo=0;
   const poe=(v,y,pulo)=>{fundo=Math.max(fundo,y);const k=kids(v).map(c=>poe(c.v,y+1,c.pulo)),x=k.length?(k[0].x+k[k.length-1].x)/2:col++;const n={v,x,y,k,pulo};N.push(n);return n};
   if(vivas)(MS.has(r)?[{v:r}]:kviva(r)).forEach(c=>poe(c.v,0));
   else{const raiz=poe(r,1);N.push({v:F[r][0],x:raiz.x,y:0,k:[raiz]})}
-  const cs=Math.min(86,W/col), off=(W-cs*col)/2+cs/2, bw=Math.min(54,cs-6), X=n=>off+n.x*cs, H=66, Y=n=>6+n.y*H;
+  const cs=Math.min(86,W/col), off=(W-cs*col)/2+cs/2, bw=Math.min(54,cs-6), X=n=>off+n.x*cs, H=66, Y=n=>11+n.y*H;
   const lin=N.flatMap(n=>n.k.map(c=>{const m=Y(n)+36+(H-36)/2;return `<path class="lg${c.pulo?" pulo":""}" data-l="${c.v}" d="M${X(n)} ${Y(n)+36}V${m}H${X(c)}V${Y(c)}"/>`})).join('');
-  const cx=N.map(n=>{const viva=MS.has(n.v),nm=F[n.v]&&F[n.v][2],w=nm?Math.max(bw,60):bw;return `<g style="--d:${n.y*45}ms" class="${viva?grupo(n.v):'fora'}"${F[n.v]?` data-a="${n.v}" tabindex="0" role="button" aria-label="${n.v}, ${viva?NG[grupo(n.v)]:'saiu'}"`:''}><rect x="${X(n)-w/2}" y="${Y(n)}" width="${w}" height="36" rx="8"/><text x="${X(n)}" y="${Y(n)+(nm?17:24)}">${n.v}</text>${nm?`<text class="nm" x="${X(n)}" y="${Y(n)+30}">${nm}</text>`:''}</g>`}).join('');
-  return `<svg class="gen" viewBox="0 0 ${W} ${6+fundo*H+42}" role="group" aria-label="Árvore da família">${lin}${cx}</svg>`};
- let fam1=null,foco=null;
+  const cx=N.map(n=>{const viva=MS.has(n.v),nm=F[n.v]&&F[n.v][2],w=nm?Math.max(bw,60):bw;return `<g style="--d:${n.y*45}ms" class="${viva?grupo(n.v):'fora'}"${F[n.v]?` data-a="${n.v}" tabindex="0" role="button" aria-label="${n.v}, ${viva?NG[grupo(n.v)]:'saiu'}"`:''}><rect x="${X(n)-w/2}" y="${Y(n)}" width="${w}" height="36" rx="8"/>${estrela(n.v,X(n)+w/2,Y(n))}<text x="${X(n)}" y="${Y(n)+(nm?17:24)}">${n.v}</text>${nm?`<text class="nm" x="${X(n)}" y="${Y(n)+30}">${nm}</text>`:''}</g>`}).join('');
+  return `<svg class="gen" viewBox="0 0 ${W} ${11+fundo*H+42}" role="group" aria-label="Árvore da família">${lin}${cx}</svg>`};
+ // árvore geral para baixo: em pé rola de lado; no botão Girar abre em tela cheia, deitada
+ const geral=rs=>{const N=[],CW=44,H=54,BH=32,kids=v=>filhas(v).filter(temviva);let col=0,fundo=0;
+  const poe=(v,y)=>{fundo=Math.max(fundo,y);const k=kids(v).map(c=>poe(c,y+1)),x=k.length?(k[0].x+k[k.length-1].x)/2:col++;const n={v,x,y,k};N.push(n);return n};
+  [...new Set(rs.map(r=>F[r][0]))].forEach((m,i)=>{if(i)col+=.6;const k=rs.filter(r=>F[r][0]===m).map(r=>poe(r,1));N.push({v:m,x:(k[0].x+k[k.length-1].x)/2,y:0,k})});
+  const W=Math.ceil(col*CW)+4, X=n=>n.x*CW+CW/2+2, Y=n=>n.y*H+11;
+  const L=N.flatMap(n=>n.k.map(c=>`<path class="lg" data-l="${c.v}" d="M${X(n)} ${Y(n)+BH}V${Y(n)+BH+(H-BH)/2}H${X(c)}V${Y(c)}"/>`)).join('');
+  const B=N.map(n=>{const viva=MS.has(n.v),nm=F[n.v]&&F[n.v][2],w=nm?47:39;return `<g style="--d:${n.y*45}ms" class="${viva?grupo(n.v):'fora'}"${F[n.v]?` data-a="${n.v}" tabindex="0" role="button" aria-label="${n.v}, ${viva?NG[grupo(n.v)]:'saiu'}"`:''}><rect class="tq" x="${X(n)-CW/2}" y="${Y(n)-8}" width="${CW}" height="${H-4}"/><rect x="${X(n)-w/2}" y="${Y(n)}" width="${w}" height="${BH}" rx="7"/>${estrela(n.v,X(n)+w/2,Y(n))}<text x="${X(n)}" y="${Y(n)+(nm?14:21.5)}">${n.v}</text>${nm?`<text class="nm" x="${X(n)}" y="${Y(n)+26}">${nm}</text>`:''}</g>`}).join('');
+  return `<svg class="gen ger" style="--w:${W}px" viewBox="0 0 ${W} ${fundo*H+BH+14}" role="group" aria-label="Árvore geral">${L}${B}</svg>`};
+ const legenda=f=>`<div class="leg"><span><i style="background:var(--accent);border-color:var(--accent)"></i>em leite</span><span><i style="background:var(--old);border-color:var(--old)"></i>seca</span><span><i style="background:var(--accent-soft);border-color:var(--accent)"></i>novilha</span><span><i style="background:#a87a1f33;border-color:#a87a1f"></i>bezerra</span>${f?'<span><i style="border-style:dashed;border-color:var(--muted)"></i>saiu</span>':''}<span class="lc">${ic("e",16)}destaque</span><span class="lc vz"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${IC.e}"/></svg>em potencial</span></div>`;
+ const fechaGiro=()=>{const g=document.querySelector('.giro');if(g){g.remove();foco=null;document.documentElement.style.overflow=''}};
+ const abreGiro=()=>{acende(null);const g=document.createElement('div');g.className='giro';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-label','Árvore geral em tela cheia');
+  g.innerHTML=`<div class="gcab"><b>Árvore geral</b>${legenda(1)}<button class="chip fx">✕ Fechar</button></div><div class="gsv">${geral(raizes)}</div>`;
+  document.body.append(g);document.documentElement.style.overflow='hidden';history.pushState({giro:1},'');
+  g.onclick=e=>{if(e.target.closest('.fx')){history.back();return}if(e.target.closest('.bal'))return;const a=e.target.closest('[data-a]');acende(a&&foco!==a.dataset.a?a.dataset.a:null)}};
+ addEventListener('popstate',fechaGiro);
+ let fam1=null,vista='',porfam=false,foco=null;
  // toque num animal: acende mães e filhas dele e abre o resumo
- const acende=v=>{foco=v;const sv=document.querySelector('.gen'),b=document.querySelector('.bal');if(b)b.remove();if(!sv)return;
+ const acende=v=>{foco=v;const giro=document.querySelector('.giro'),sv=(giro||document).querySelector('.gen'),b=document.querySelector('.bal');if(b)b.remove();if(!sv)return;
   sv.classList.toggle('foco',!!v);sv.querySelectorAll('.on,.eu').forEach(e=>e.classList.remove('on','eu'));if(!v)return;
   const cima=[],baixo=[];let x=v;while(x){cima.push(x);x=F[x]&&F[x][0]}const desce=k=>filhas(k).filter(temviva).forEach(c=>{baixo.push(c);desce(c)});desce(v);
   const on=new Set([...cima,...baixo]);sv.querySelectorAll('g[data-a]').forEach(g=>{g.classList.toggle('on',on.has(g.dataset.a));g.classList.toggle('eu',g.dataset.a===v)});sv.querySelectorAll('.lg').forEach(l=>l.classList.toggle('on',on.has(l.dataset.l)));
   const viva=MS.has(v),k=viva&&grupo(v),c=C[v],fs=filhas(v),vv=fs.filter(f=>MS.has(f));
   const d=document.createElement('div');d.className='bal';d.setAttribute('role','status');
   d.innerHTML=`<div class="a1"><span class="br">${nome(v)}</span><span class="note">${!viva?'saiu':k==='leite'?'em leite'+(c.tot!=null?' · '+n2(c.tot)+' L':''):k==='nova'?'bezerra'+(NA[v]?' · '+idade(v):''):FS[k]}</span><button class="x" aria-label="Fechar">✕</button></div>`+
-   (viva&&G[v]?`<p><i>Prenhe</i> ${G[v].touro} · <i>parto</i> ${curta(G[v].parto)}</p>`:'')+(viva?parto(v):'')+(viva?obs(v):'')+
+   (viva&&G[v]?`<p><i>Prenhe</i> ${G[v].touro} · <i>parto</i> ${curta(G[v].parto)}</p>`:'')+(viva?parto(v):'')+obs(v)+
    (F[v]&&F[v][0]?`<p><i>Mãe</i> ${nome(F[v][0])}${viva&&NA[v]?` · <i>nasceu em</i> ${curta(NA[v])}`:''}</p>`:'')+
    (fs.length?`<p><i>${fs.length>1?'Filhas':'Filha'}</i> ${fs.map(f=>f+(MS.has(f)?'':' <i>(saiu)</i>')).join(', ')}</p>`:'')+
    (viva&&k!=='nova'&&(C[v]||G[v])?'<div class="bt"><button class="pri">Abrir ficha</button></div>':'');
-  d.onclick=e=>{if(e.target.closest('.x'))acende(null);else if(e.target.closest('.pri'))window.abreFicha(v)};document.body.append(d);
+  d.onclick=e=>{if(e.target.closest('.x'))acende(null);else if(e.target.closest('.pri'))window.abreFicha(v)};(giro||document.body).append(d);
+  if(giro){const r=sv.querySelector('g.eu rect:not(.tq)');d.classList.toggle('esq',+r.getAttribute('x')>sv.viewBox.baseVal.width/2);return}
   // o resumo não pode cobrir o animal tocado
   const r=sv.querySelector('g.eu').getBoundingClientRect(),t=d.getBoundingClientRect().top;document.querySelector('main').style.paddingBottom='300px';if(r.bottom>t-12)scrollBy({top:r.bottom-t+24,behavior:'smooth'})};
  const FS={seca:'seca',novilha:'novilha'};
@@ -357,11 +405,11 @@ Promise.all([fx('minhas.json'),fx('linhagem.json').catch(()=>({})),fx('dados.jso
  const kpi=(t,b,i)=>`<div class="kpi"><small>${t}</small><b>${b}</b><i>${i}</i></div>`;
  const T={
   resumo(){const med=medidas(D),tot=totde(D),ftot=D.vac.reduce((x,c)=>x+c.tot,0);
-   const pc=M.filter(pariu).sort((a,b)=>(ult(b)?+toD(ult(b)):9e15)-(ult(a)?+toD(ult(a)):9e15)),sem=pc.filter(v=>!cria(v));
-   const pl=a=>a.map(v=>`<div class="pc"><b>${v}</b><span${cria(v)?'':' class="sr0"'}>${cria(v)||'cria sem registro'}</span><small>${ult(v)?curta(ult(v)):'data a confirmar'}</small></div>`).join('');
+   const pc=M.filter(pariu).sort((a,b)=>(ult(b)?+toD(ult(b)):9e15)-(ult(a)?+toD(ult(a)):9e15)),cc=pc.filter(cria);
+   const pl=a=>a.map(v=>`<div class="pc"><b>${v}</b><span${cria(v)?'':' class="sr0"'}>${cria(v)||'cria sem registro'}</span><small>${ult(v)?curta(ult(v)):''}</small></div>`).join('');
    return `<div class="kpis">${kpi('Animais',M.length,`${GR.leite.length} em leite · ${GR.seca.length} secas · ${GR.novilha.length} novilhas · ${GR.nova.length} bezerras`)}${kpi('Média por vaca',n2(tot/med.length)+' L',`fazenda: ${n2(ftot/D.vac.length)} L`)}</div>
    <div class="panel"><h2>O que vem pela frente</h2>${evs(ev.slice(0,4))}${ev.length>4?`<details class="antes" style="margin-top:6px"><summary>Ver os outros ${ev.length-4}</summary><div style="padding:0 12px 6px">${evs(ev.slice(4))}</div></details>`:''}</div>
-   <div class="panel"><h2>Último parto e cria</h2>${sem.length?`<p class="note">${sem.length} sem registro da cria.</p>`:''}${pl(pc.slice(0,5))}${pc.length>5?`<details class="antes" style="margin-top:6px"><summary>Ver os outros ${pc.length-5}</summary><div style="padding:0 12px 6px">${pl(pc.slice(5))}</div></details>`:''}</div>`},
+   <div class="panel"><h2>Último parto e cria</h2>${pl(cc.slice(0,5))}${cc.length>5?`<details class="antes" style="margin-top:6px"><summary>Ver os outros ${cc.length-5}</summary><div style="padding:0 12px 6px">${pl(cc.slice(5))}</div></details>`:''}</div>`},
   animais(){return `<div class="chips">${Object.keys(NG).filter(k=>GR[k].length).map(k=>`<button class="chip" data-g="${k}" aria-pressed="${k===gr}"><b>${GR[k].length}</b>${NG[k]}</button>`).join('')}</div><div class="stack" id="lst">${gr==='nova'?'<p class="note">Nascimento = data do parto da mãe no Prodap.</p>':''}${[...GR[gr]].sort(ordem[gr]).map(animal).join('')}</div>`},
   leite(){const med=medidas(P), tot=totde(P), ftot=P.vac.reduce((x,c)=>x+c.tot,0), ia=CS.indexOf(P)-1, A=ia>=0?CS[ia]:null, d=P.cfg.at;
    const semreg=at?GR.leite.filter(v=>!med.includes(v)):[], ac=k=>{const a=med.map(v=>{const x=cmp(v);return x&&x[k]}).filter(x=>x!=null);return `<b>${a.filter(x=>x>=0).length} <small>de ${a.length}</small></b>`}, antes=t=>A?`<br>${A.cfg.at}: ${t}`:'';
@@ -370,17 +418,21 @@ Promise.all([fx('minhas.json'),fx('linhagem.json').catch(()=>({})),fx('dados.jso
    <div class="panel"><h2>Acima da média</h2><div class="seg"><button data-m="todos" aria-pressed="${modo==='todos'}">Todos os controles</button><button data-m="este" aria-pressed="${modo!=='todos'}">Só ${d}</button></div><div class="acima"><div>${ac('del')}<span>que as de DEL parecido</span></div><div>${ac('lote')}<span>que a média do lote</span></div><div>${ac('faz')}<span>que a média da fazenda</span></div></div></div>
    <div class="stack" id="lst"><p class="note">Litros por dia a mais (verde) ou a menos (vermelho) que cada média, ${modo==='todos'?`na média dos ${CS.length} controles (só os em que ela foi medida)`:'no controle de '+d}. DEL parecido = vacas da fazenda com até ${DEL_PERTO} dias de diferença.${semreg.length?` Sem registro completo: ${semreg.join(', ')}.`:''}</p>${[...med].sort(ordem.leite).map(cartao).join('')}</div>`},
   familia(){const mt=r=>F[r][0]==='38', rs=raizes.sort((a,b)=>mt(b)-mt(a)||conta(b)-conta(a)), ds=rs.filter(mt), nd=ds.reduce((n,r)=>n+conta(r),0);if(!rs.includes(fam1))fam1=rs[0];
-   return `<div class="fams"><div class="din" style="grid-column:span ${ds.length}">Matriarca Serena (38) · ${nd} animais</div>${rs.length>ds.length?`<div class="din fora" style="grid-column:span ${rs.length-ds.length}"></div>`:""}${rs.map(r=>`<button class="chip" data-f="${r}" aria-pressed="${r===fam1}"><b>${r}</b>${F[r][2]||'&nbsp;'}</button>`).join('')}</div>
-   <div class="seg" style="margin-top:0"><button data-v2="" aria-pressed="${!vivas}">Árvore completa</button><button data-v2="1" aria-pressed="${vivas}">Na fazenda</button></div>
-   <div class="panel"><h2>Família da ${nome(fam1)}</h2><p class="note">${conta(fam1)} animais na fazenda · toque num brinco</p>${arvore(fam1)}<div class="leg"><span><i style="background:var(--accent);border-color:var(--accent)"></i>em leite</span><span><i style="background:var(--old);border-color:var(--old)"></i>seca</span><span><i style="background:var(--accent-soft);border-color:var(--accent)"></i>novilha</span><span><i style="background:#a87a1f33;border-color:#a87a1f"></i>bezerra</span>${vivas?'':'<span><i style="border-style:dashed;border-color:var(--muted)"></i>saiu</span>'}</div></div>`}};
+   const troca=`<div class="seg tres" style="margin-top:0"><button data-p="" aria-pressed="${!vista}">Árvore geral</button><button data-p="1" aria-pressed="${porfam}">Por famílias</button><button data-p="h" aria-pressed="${vista==='h'}">Histórias</button></div>`;
+   if(vista==='h')return troca+CP.map((c,i)=>`<details class="cap"${i?'':' open'}><summary><i>${i+1}</i>${c.t}</summary><div>${c.p.map(p=>`<p>${p}</p>`).join('')}${c.f?`<button class="chip" data-ir="${c.f}">Ver a família na árvore</button>`:''}</div></details>`).join('');
+   return (porfam?`${troca}<div class="fams"><div class="din" style="grid-column:span ${ds.length}">Matriarca Serena (38) · ${nd} animais</div>${rs.length>ds.length?`<div class="din fora" style="grid-column:span ${rs.length-ds.length}"></div>`:""}${rs.map(r=>`<button class="chip" data-f="${r}" aria-pressed="${r===fam1}"><b>${r}</b>${F[r][2]||'&nbsp;'}</button>`).join('')}</div>
+   <div class="panel"><h2>Família da ${nome(fam1)}</h2><p class="note">${conta(fam1)} animais na fazenda</p><div class="filt"><button class="chip" data-v2="" aria-pressed="${!vivas}">Completa</button><button class="chip" data-v2="1" aria-pressed="${vivas}">Na fazenda</button></div>${arvore(fam1)}`:`${troca}<div class="panel"><div class="gtit"><div><h2>Todas as famílias</h2><p class="note">${M.length} animais na fazenda</p></div><button class="chip girar" data-giro="1"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6.300"/><path d="M20 5v6h-6"/></svg>Girar</button></div><div class="rola">${geral(rs)}</div>`)+legenda(!(porfam&&vivas))+'</div>'}};
  const desenha=()=>{$('subt').textContent=aba==='leite'?(at?'Controle de ':'Controle anterior: ')+P.cfg.at:`Controle de ${D.cfg.at} · Prodap de ${R.data.slice(0,5)}`;
-  document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===aba));const bl=document.querySelector('.bal');if(bl)bl.remove();document.querySelector('main').style.paddingBottom='';$('tela').innerHTML=T[aba]()};
+  document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===aba));const bl=document.querySelector('.bal');if(bl)bl.remove();document.querySelector('main').style.paddingBottom='';$('tela').innerHTML=T[aba]();const ro=document.querySelector('.rola');if(ro)ro.scrollLeft=(ro.scrollWidth-ro.clientWidth)*.42};
  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{aba=b.dataset.t;try{sessionStorage.setItem('reb_aba',aba)}catch(e){}desenha();scrollTo({top:0})});
  desenha();
  $('tela').onkeydown=e=>{const a=e.target.closest('[data-a]');if(a&&(e.key==='Enter'||e.key===' ')){e.preventDefault();acende(a.dataset.a)}};
- $('tela').onclick=e=>{const a=e.target.closest('[data-a]');if(a){acende(foco===a.dataset.a?null:a.dataset.a);return}if(foco&&aba==='familia'&&!e.target.closest('[data-f],[data-v2]')){acende(null);return}
+ $('tela').onclick=e=>{if(e.target.closest('.hs'))return;const a=e.target.closest('[data-a]');if(a){acende(foco===a.dataset.a?null:a.dataset.a);return}if(foco&&aba==='familia'&&!e.target.closest('[data-f],[data-v2],[data-p],[data-giro]')){acende(null);return}
   const l=e.target.closest('.lk,[data-lin]');if(l&&window.abreLinhagem){window.abreLinhagem(l.dataset.lin);return}
   const c=e.target.closest('[data-c]');if(c){P=CS.find(K=>K.cfg.data_iso===c.dataset.c);at=P===D;if(!at)modo='este';else modo='todos';desenha();scrollTo({top:0});return}
+  const ir=e.target.closest('[data-ir]');if(ir){fam1=ir.dataset.ir;vista='1';porfam=true;vivas=false;foco=null;desenha();scrollTo({top:0});return}
+  if(e.target.closest('[data-giro]')){abreGiro();return}
+  const pf=e.target.closest('[data-p]');if(pf){vista=pf.dataset.p;porfam=vista==='1';foco=null;desenha();return}
   const w=e.target.closest('[data-v2]');if(w){vivas=!!w.dataset.v2;foco=null;desenha();return}
   const f=e.target.closest('[data-f]');if(f){fam1=f.dataset.f;foco=null;desenha();return}
   const m=e.target.closest('[data-m]');if(m){modo=m.dataset.m;desenha();return}
