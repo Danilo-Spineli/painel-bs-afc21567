@@ -7,9 +7,10 @@ Formato **maior.média.menor** (versionamento semântico), só para controle int
 
 O número `painel-vN` do `sw.js` é outra coisa: é o contador da cópia guardada no celular (sobe a cada mudança que o celular precisa baixar).
 
-**Versão atual: 1.12.0** (23/12/2026)
+**Versão atual: 1.12.1** (23/12/2026)
 
 ## 1.12 · Menu (23/12)
+- 1.12.1 · Média por vaca em cada controle do menu (total ÷ vacas medidas, de `controles/lista.json`).
 - 1.12.0 · Botão do Prodap mostra a data ("Prodap de dd/mm/aaaa", lida de `reproducao.json`) nas três telas. Controles antigos recolhidos em "Controles anteriores (N)"; a lista já abre quando se está vendo um controle antigo.
 
 ## 1.11 · Controle de 13/12 (23/12)

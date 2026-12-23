@@ -46,7 +46,8 @@ header.top{background:var(--bg)}
 .antes[open] summary::after{transform:rotate(180deg)}
 .antes>div{display:grid;gap:6px;padding:0 8px 8px}
 .antes .ctl{padding:9px 12px}.antes .ctl b{font-size:1.05rem}
-.ctl .tagc{grid-row:1/3;grid-column:2;font:700 .78rem var(--body);padding:4px 9px;border-radius:999px;background:var(--neutral-bg);color:var(--muted)}
+.ctl .med strong{color:var(--fg)}
+.ctl .tagc{grid-row:1/4;grid-column:2;font:700 .78rem var(--body);padding:4px 9px;border-radius:999px;background:var(--neutral-bg);color:var(--muted)}
 .ctl[aria-current="true"]{border-color:var(--accent);background:var(--accent-soft)}
 .ctl[aria-current="true"] .tagc{background:var(--accent);color:var(--surface)}
 .antigo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--warn-bg);color:var(--fg);font-size:.95rem}
@@ -256,7 +257,7 @@ $('menubtn').onclick=()=>$('sheet').hidden=false;$('fecha').onclick=()=>$('sheet
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').hidden=true};
 const isoBR=id=>id.split('-').reverse().join('/');
 fx('controles/lista.json').catch(()=>[]).then(L=>{
- const cartao=(c,i)=>`<a class="ctl" style="text-decoration:none" href="./${i?'?c='+c.id:''}"><b>${isoBR(c.id)}</b><small>${c.n} vacas · ${c.tot.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})} L no dia</small><span class="tagc">${i?'ABRIR':'ATUAL'}</span></a>`;
+ const cartao=(c,i)=>`<a class="ctl" style="text-decoration:none" href="./${i?'?c='+c.id:''}"><b>${isoBR(c.id)}</b><small>${c.n} vacas · ${c.tot.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})} L no dia</small><small class="med">média <strong>${(c.tot/c.n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})} L</strong> por vaca</small><span class="tagc">${i?'ABRIR':'ATUAL'}</span></a>`;
  $('menu').innerHTML=`<div style="font-weight:700;margin-top:4px">Reprodução</div><button class="ctl" aria-current="true" onclick="document.getElementById('sheet').hidden=true"><b class="prodapData">Prodap</b><small>o mais recente · gestantes, partos e secagens</small><span class="tagc">ABERTO</span></button><div style="font-weight:700;margin-top:10px">Controles</div>`+
  ((L||[]).length?cartao(L[0],0)+(L.length>1?`<details class="antes"><summary>Controles anteriores (${L.length-1})</summary><div>${L.slice(1).map((c,i)=>cartao(c,i+1)).join('')}</div></details>`:''):'')+'<div style="font-weight:700;margin-top:14px">Manejo · equipe</div><a class="ctl" style="text-decoration:none" href="lactotropin.html"><b>Lactotropin · aplicação</b><small>marcar no brete as vacas que receberam · pede nome e código</small><span class="tagc">ABRIR</span></a>';
  fx('reproducao.json').then(r=>document.querySelectorAll('.prodapData').forEach(e=>e.textContent='Prodap de '+r.data)).catch(()=>{});
