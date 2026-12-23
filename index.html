@@ -305,7 +305,7 @@ function scatter(el,hl){
  const me=hl&&byV[hl];
  D.vac.forEach(c=>{if(c.v===hl||c.de==null)return;const dim=me&&c.l!==me.l;g+=`<circle class="dot${dim?' dim':''}" cx="${X(c.de)}" cy="${Y(c.tot)}" r="${me?(dim?4.5:6):6}" fill="${COL[c.l]}"/>`});
  if(me&&me.de!=null){const cx=X(me.de),cy=Y(me.tot);g+=`<circle class="ring" cx="${cx}" cy="${cy}" r="15"/><circle class="dot me" cx="${cx}" cy="${cy}" r="9" fill="${COL[me.l]}"/><text class="lbl" x="${cx+(cx>W-90?-20:20)}" y="${cy+6}" font-size="18" text-anchor="${cx>W-90?'end':'start'}">${me.v}</text>`}
- if(!hl)D.vac.forEach(c=>{if(c.de==null)return;g+=`<circle class="hit" data-v="${c.v}" cx="${X(c.de)}" cy="${Y(c.tot)}" r="11"><title>${c.v}: ${fmt(c.tot,1)} L, ${c.de} DEL</title></circle>`});
+ if(!hl)D.vac.forEach(c=>{if(c.de==null)return;g+=`<circle class="hit" data-v="${c.v}" cx="${X(c.de)}" cy="${Y(c.tot)}" r="11"><title>${c.v}: ${fmt(c.tot,1)} L, ${c.de??'-'} DEL</title></circle>`});
  el.innerHTML=`<svg class="sc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Produção por dias em lactação">${g}</svg>`;
  el.querySelectorAll('.hit').forEach(h=>h.onclick=()=>openCow(h.dataset.v));
 }
@@ -438,7 +438,7 @@ pick(C.vaca_inicial);
 document.getElementById('sug').innerHTML=D.sug.map(([v,to])=>{const c=byV[v];return `<button class="card" data-v="${v}"><div class="top"><b>${v}</b><span class="pill">${c.l.replace('Lote ','L')} → ${to.replace('Lote ','L')}</span></div><span class="note">${C.ant}: <b style="color:var(--fg)">${fmt(c.t14)} L</b> · ${C.at}: <b style="color:var(--fg)">${fmt(c.tot)} L</b> · DEL ${c.de}</span><span style="font-size:.9rem">${D.hist[v]}</span><span class="open">Abrir ficha ›</span></button>`}).join('');
 document.querySelectorAll('#sug .card').forEach(r=>r.onclick=()=>openCow(r.dataset.v));
 const g={};D.vac.filter(c=>c.l==='Pós-parto').sort((a,b)=>b.tot-a.tot).forEach(c=>{(g[faixaDe(c.tot)]=g[faixaDe(c.tot)]||[]).push(c)});
-document.getElementById('pp').innerHTML='<div class="stack">'+Object.entries(g).map(([k,a])=>`<div><div style="font-weight:700;margin-bottom:4px">Cabe na faixa de: ${k}</div><div class="tags">${a.map(c=>`<button class="tag" data-v="${c.v}" title="${fmt(c.tot,1)} L · ${c.de} DEL">${c.v}</button>`).join('')}</div><div class="note" style="margin-top:3px">${a.map(c=>`${c.v}: ${fmt(c.tot,1)} L, ${c.de} DEL`).join(' · ')}</div></div>`).join('')+'</div>';
+document.getElementById('pp').innerHTML='<div class="stack">'+Object.entries(g).map(([k,a])=>`<div><div style="font-weight:700;margin-bottom:4px">Cabe na faixa de: ${k}</div><div class="tags">${a.map(c=>`<button class="tag" data-v="${c.v}" title="${fmt(c.tot,1)} L · ${c.de??'-'} DEL">${c.v}</button>`).join('')}</div><div class="note" style="margin-top:3px">${a.map(c=>`${c.v}: ${fmt(c.tot,1)} L, ${c.de??'-'} DEL`).join(' · ')}</div></div>`).join('')+'</div>';
 document.querySelectorAll('#pp .tag').forEach(b=>b.onclick=()=>openCow(b.dataset.v));
 
 // links de vaca em qualquer lugar

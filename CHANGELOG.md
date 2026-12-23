@@ -7,7 +7,10 @@ Formato **maior.média.menor** (versionamento semântico), só para controle int
 
 O número `painel-vN` do `sw.js` é outra coisa: é o contador da cópia guardada no celular (sobe a cada mudança que o celular precisa baixar).
 
-**Versão atual: 1.10.2** (22/12/2026)
+**Versão atual: 1.11.0** (23/12/2026)
+
+## 1.11 · Controle de 13/12 (23/12)
+- 1.11.0 · Controle de 13/12 (132 vacas medidas, 5.962,49 L; transcrito das fotos das folhas, manhã com data de 14/12). 746 e 625 em `sem_reg` (manhã com traço). Vaca sem DEL mostra "-" na saída do pós-parto (antes aparecia "null").
 
 ## 1.10 · Linhagem (22/12)
 - 1.10.2 · Na linhagem, vaca que está na fazenda é tocável: abre a ficha (ou a Reprodução); sem ficha, abre a linhagem dela.
