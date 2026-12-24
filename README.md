@@ -59,6 +59,6 @@ Abre ao tocar e segurar o trevo. Para atualizar:
 - **Fora da comparação de leite:** `rebanho.json` > `nao_compara` (brinco: motivo). Apagar quando ela parir de novo.
 - **Sangue:** Prodap primeiro; `rebanho.json` > `raca` (Prodap antigo) e `raca_calc` (que já saíram: [sangue, de onde veio a conta]). Bezerra e novilha sem registro: (mãe + 1) / 2, porque a inseminação é só com Holandês PO.
 - **Ordem na árvore:** número do brinco = ordem de nascimento. Nome da vaca = 3º campo no `linhagem.json`; mãe vazia = começo de família.
-- **História:** `rebanho.json` > `hist` (por animal) e `capitulos` (aba Histórias).
+- **História:** `rebanho.json` > `hist` (por animal) e `capitulos` (aba Histórias). Só na tela do rebanho; não pôr no Controle nem na Reprodução (pedido do Danilo).
 - **Observação:** `rebanho.json` > `obs`. Nada de venda ou dinheiro: o app é público.
 Espelhar na planilha do Drive.
