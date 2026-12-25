@@ -255,7 +255,7 @@ details.read .body p{margin:0}
   <div class="panel"><h2>O que mudou entre <span class="dConf"></span> e <span class="dAt"></span></h2><div class="stack" id="mud"></div>
     <p class="note" style="margin-top:8px" id="seg"></p></div>
   <div class="panel"><h2>Próximos partos</h2><p class="note">Vacas e novilhas com parto previsto nos próximos 60 dias (Prodap <span class="dRepro"></span>). Entram no pós-parto.</p><div class="kv" id="partos" style="margin-top:6px"></div></div>
-  <div class="panel"><h2>Sugestões</h2><p class="note">Produção em <span class="dAnt"></span> e em <span class="dAt"></span> dentro da faixa de <span class="dAt"></span> do lote de destino.</p><div class="stack" id="sug" style="margin-top:8px"></div>
+  <div class="panel"><h2>Sugestões</h2><p class="note" id="sugRegra">Produção em <span class="dAnt"></span> e em <span class="dAt"></span> dentro da faixa de <span class="dAt"></span> do lote de destino.</p><div class="stack" id="sug" style="margin-top:8px"></div>
     <div class="note" style="margin-top:8px" id="so05"></div></div>
   <div class="panel"><h2>Saída do pós-parto (se o protocolo liberar)</h2><div id="pp"></div>
     <p class="note" style="margin-top:8px">Destino Primíparas depende do número de lactação da vaca.</p></div>
@@ -445,7 +445,7 @@ function compara(c){
  const gs=[['DEL parecido',perto.length>=5?[...perto,c]:null,perto],[c.l,D.vac.filter(x=>x.l===c.l)],['Fazenda',D.vac]].map(([n,g,m])=>({n,g,m:m||g}));
  const falta=c.de==null?'sem DEL dela':'poucas vacas';
  const l1=gs.map(({n,g,m})=>{if(!g)return `<tr><td>${n}</td><td colspan="3" class="note">${falta}</td></tr>`;const a=md(m.map(x=>x.tot));return `<tr><td>${n}</td><td>${fmt(a,1)}</td><td class="delta ${cl(c.tot-a)}">${sn(c.tot-a)}</td><td><b>${g.filter(x=>x.tot>c.tot).length+1}ª</b> de ${g.length}</td></tr>`}).join('');
- let h=`<div style="font-weight:700">Comparação em ${C.at}</div><p class="note">Ela deu <b>${fmt(c.tot,1)} L</b>.</p><table class="cmp"><thead><tr><th>Grupo</th><th>Média</th><th>Ela</th><th>Ranking</th></tr></thead><tbody>${l1}</tbody></table>`;
+ let h=`<div style="font-weight:700">Comparação em ${C.at}</div><p class="note">Ela deu <b>${fmt(c.tot,1)} L</b>.${c.de==null?'':` DEL parecido: <b>${Math.max(0,c.de-30)} a ${c.de+30} dias</b>.`}</p><table class="cmp"><thead><tr><th>Grupo</th><th>Média</th><th>Ela</th><th>Ranking</th></tr></thead><tbody>${l1}</tbody></table>`;
  if(!PRI&&c.t14!=null){const dv=x=>x.tot-x.t14, ela=dv(c);
   const l2=gs.map(({n,g,m})=>{const k=(g?m:[]).filter(x=>x.t14!=null);if(!k.length)return `<tr><td>${n}</td><td colspan="2" class="note">${falta}</td></tr>`;const a=md(k.map(dv));return `<tr><td>${n}</td><td>${sn(a)}</td><td>${Math.abs(ela-a)<.05?'igual ao grupo':`${fmt(Math.abs(ela-a),1)} L ${ela>a?'melhor':'pior'}`}</td></tr>`}).join('');
   h+=`<div style="font-weight:700;margin-top:8px">Mudança desde ${C.ant}</div><p class="note">Ela <b class="delta ${cl(ela)}">${ela<0?'caiu':'subiu'} ${fmt(Math.abs(ela),1)} L</b>.</p><table class="cmp"><thead><tr><th>Grupo</th><th>Grupo mudou</th><th>Ela foi</th></tr></thead><tbody>${l2}</tbody></table>`}
@@ -457,6 +457,8 @@ q.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=res.querySelector('
 pick(C.vaca_inicial);
 
 // logística
+// regra_sug 2 (dez/2026): subir não tem teto e descer não tem piso; controles antigos seguem com o texto da regra antiga
+if(C.regra_sug===2)document.getElementById('sugRegra').innerHTML=`Em ${C.ant} e em ${C.at}:<br><b>Subir:</b> deu o mínimo do lote de destino ou mais.<br><b>Descer:</b> não passou do máximo do lote de destino.`;
 document.getElementById('sug').innerHTML=D.sug.map(([v,to])=>{const c=byV[v];return `<button class="card" data-v="${v}"><div class="top"><b>${v}</b><span class="pill">${c.l.replace('Lote ','L')} → ${to.replace('Lote ','L')}</span></div><span class="note">${C.ant}: <b style="color:var(--fg)">${fmt(c.t14)} L</b> · ${C.at}: <b style="color:var(--fg)">${fmt(c.tot)} L</b> · DEL ${c.de}</span><span style="font-size:.9rem">${D.hist[v]}</span><span class="open">Abrir ficha ›</span></button>`}).join('');
 document.querySelectorAll('#sug .card').forEach(r=>r.onclick=()=>openCow(r.dataset.v));
 const g={};D.vac.filter(c=>c.l==='Pós-parto').sort((a,b)=>b.tot-a.tot).forEach(c=>{(g[faixaDe(c.tot)]=g[faixaDe(c.tot)]||[]).push(c)});
