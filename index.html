@@ -182,6 +182,9 @@ details.read .body p{margin:0}
 .vg .bar{position:relative;height:8px;border-radius:4px;background:var(--neutral-bg);margin-top:6px}
 .vg .bar i{position:absolute;inset:0 auto 0 0;border-radius:4px}.vg .bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--fg)}
 .vg .sai{margin-top:8px;font-size:.95rem}
+.alerta{border-left:4px solid var(--warn);background:var(--warn-bg);border-radius:8px;padding:10px 12px;margin:8px 0 4px;display:grid;gap:2px}.alerta b{color:var(--warn)}.alerta span{font-size:.92rem}.al{color:var(--warn);font-weight:700}
+.alerta.am{--am:#8a5a00;--ambg:#fdf0cf;border-color:#d99a1c;background:var(--ambg);margin-top:14px}.alerta.am b,.al.am{color:var(--amt)}
+:root{--amt:#8a5a00}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 6px}
 .seg button{font:600 .98rem var(--body);min-height:46px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--fg);cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:6px 12px;text-align:left}
 .seg button b{font:700 1.2rem var(--display)}
@@ -277,7 +280,7 @@ details.read .body p{margin:0}
     <div id="sug"></div>
     <div id="pertoBox" hidden><div id="perto"></div><div class="note" style="margin-top:10px" id="pertoVem"></div></div>
     <div class="note" style="margin-top:8px" id="so05"></div>
-    <details class="como"><summary>Como a conta é feita</summary><p class="note" id="sugRegra">Produção em <span class="dAnt"></span> e em <span class="dAt"></span> dentro da faixa de <span class="dAt"></span> do lote de destino.</p><p class="note" id="pertoRegra" hidden><b>Perto do parto:</b> até 90 dias para parir não sobe de lote. A tendência é o Lote 3; pode ficar no Lote 2 se passar do máximo da faixa do Lote 3 (<span id="pertoMax"></span> L). Primíparas ficam no lote delas até 30 dias para secar.</p></details></div>
+    <details class="como"><summary>Como a conta é feita</summary><p class="note" id="sugRegra">Produção em <span class="dAnt"></span> e em <span class="dAt"></span> dentro da faixa de <span class="dAt"></span> do lote de destino.</p><p class="note" id="pertoRegra" hidden><b>Perto do parto:</b> até 90 dias para parir não sobe de lote. A tendência é o Lote 3; pode ficar no Lote 2 se passar do máximo da faixa do Lote 3 (<span id="pertoMax"></span> L), mas só até 20 dias antes de secar. Aí precisa ir para o Lote 3, ou já estar nele, para baixar o leite até secar. Vermelho: deu mais de 40 L no último controle. Amarelo: 40 L ou menos. Primíparas ficam no lote delas até 30 dias para secar.</p></details></div>
   <details class="panel dob"><summary>O que mudou de <span class="dConf"></span> para <span class="dAt"></span></summary><div class="stack" id="mud"></div>
     <p class="note" style="margin-top:8px" id="seg"></p></details>
   <details class="panel dob"><summary>Próximos partos</summary><p class="note">Vacas e novilhas com parto previsto nos próximos 60 dias (Prodap <span class="dRepro"></span>). Entram no pós-parto.</p><div class="kv" id="partos" style="margin-top:6px"></div></details>
@@ -483,15 +486,18 @@ pick(C.vaca_inicial);
 
 // logística
 // regra_sug 2 (dez/2026): subir não tem teto e descer não tem piso; controles antigos seguem com o texto da regra antiga
-// regra_sug 3 (Danilo, 29/12/2026): até 90 dias para parir não sobe; vai para o L3, ou fica no L2 se passar do máximo da faixa do L3.
+// regra_sug 3 (Danilo, 29/12/2026): até 90 dias para parir não sobe; vai para o L3, ou fica no L2 se passar do máximo da faixa do L3, mas só até 75 dias (seca 55 dias antes do parto e precisa de uns 20 dias no L3 para baixar o leite).
 // Primíparas podem ficar no lote delas até faltar 30 dias para secar (secagem = 55 dias antes do parto, como no Prodap); aí entram na mesma regra
-let PERTO=[],VEM=[];
+let PERTO=[],VEM=[],BAIXAR=[],PASSOU=[]; // BAIXAR: já no L3 a 75 dias ou menos do parto; PASSOU: data de secar já passou
 if(C.regra_sug>=3){
  const ref=escolhido&&LISTA.length&&LISTA[0].id!==escolhido?new Date(C.data_iso+'T00:00:00'):new Date(new Date().setHours(0,0,0,0));
  const falta=c=>{const [d,m,a]=c.parto.split('/').map(Number);return Math.round((new Date(a<100?2000+a:a,m-1,d)-ref)/864e5)};
  const l=D.vac.filter(c=>['Lote 1','Lote 2','Primíparas'].includes(c.l)&&c.parto&&!c.secou).map(c=>{const k=falta(c);return {c,k,e:k-(c.l==='Primíparas'?85:90)}}).sort((a,b)=>a.e-b.e||a.c.tot-b.c.tot);
- PERTO=l.filter(x=>x.e<=0).map(x=>({...x,to:x.c.tot>D.lot['Lote 3'].hi?'Lote 2':'Lote 3'}));
+ PERTO=l.filter(x=>x.e<=0).map(x=>({...x,to:x.k>75&&x.c.tot>D.lot['Lote 3'].hi?'Lote 2':'Lote 3'}));
  VEM=l.filter(x=>x.e>0&&x.e<=21);
+ const pr=D.vac.filter(c=>c.parto&&!c.secou&&c.l!=='Pós-parto').map(c=>({c,k:falta(c)}));
+ BAIXAR=pr.filter(x=>x.c.l==='Lote 3'&&x.k>=55&&x.k<=75).sort((a,b)=>a.k-b.k||b.c.tot-a.c.tot);
+ PASSOU=pr.filter(x=>x.k<55).sort((a,b)=>a.k-b.k);
  const fora=new Set(PERTO.map(x=>x.c.v));
  // subir só se der para ficar mais de 21 dias (um controle) antes de chegar aos 90 do parto
  D.sug=D.sug.filter(([v,to])=>{const c=byV[v];return !fora.has(v)&&!(c&&c.parto&&to<c.l&&falta(c)-90<=21)});D.so_atual=D.so_atual.map(([a,v])=>[a,v.filter(z=>!fora.has(z))]).filter(x=>x[1].length);
@@ -503,7 +509,7 @@ const TR=(v,meio,dir,sub)=>`<button class="tr" data-v="${v}"><span class="id">${
 const conta=c=>c.t14==null?c.tot:(3*c.tot+c.t14)/4, TODAS=D.vac.filter(c=>!c.secou).map(conta);
 const n10=n=>(n/10).toFixed(1).replace('.',','), notaDe=x=>Math.floor(100*TODAS.filter(y=>y<x).length/TODAS.length), notaMin=l=>Math.ceil(100*TODAS.filter(y=>y<D.lot[l].lo).length/TODAS.length), NOTA=C.regra_sug>=3;
 const GR=[];D.sug.forEach(([v,to])=>{const sobe=to<byV[v].l,n=(sobe?'Sobem para o ':'Descem para o ')+to;let g=GR.find(x=>x.n===n);if(!g)GR.push(g={n,v:[],lim:sobe?to:byV[v].l});g.v.push(v)});
-if(PERTO.length||VEM.length)GR.push({n:'Perto do parto',perto:1,v:PERTO.map(x=>x.c.v)});
+if(PERTO.length||VEM.length||BAIXAR.length)GR.push({n:'Perto do parto',perto:1,v:[...PERTO.filter(x=>x.k>=55),...BAIXAR].map(x=>x.c.v)});
 const abreGrupo=i=>{const g=GR[i];if(!g)return;
  [...document.getElementById('sugTabs').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
  document.getElementById('pertoBox').hidden=!g.perto;
@@ -531,11 +537,19 @@ if(C.regra_sug>=3&&C.max){
  document.getElementById('vagas').innerHTML=D.L.map(l=>{const n=D.vac.filter(c=>c.l===l).length+(D.sem_reg||[]).filter(x=>x.l===l).length,m=C.max[l],mc=(C.max_chuva||{})[l],r=(C.recuperar||[]).filter(v=>byV[v]&&byV[v].l===l),f=n>=m;
   return `<div class="vg"><div class="l1"><b>${l}</b><span class="${f?'cheio':''}">${f?'Cheio':(m-n)+(m-n===1?' vaga':' vagas')}</span><span class="note">${n} de ${m}</span></div><div class="bar"><i style="width:${Math.min(100,n/m*100)}%;background:${COL[l]}"></i>${mc?`<u style="left:${mc/m*100}%"></u>`:''}</div>${f?`<div class="sai">Se chegar uma, sai: ${Vs(fila(l).map(c=>c.v))}</div>`:''}${r.length?`<div class="note" style="margin-top:4px">${r.join(', ')}: fica para recuperar (queda brusca)</div>`:''}</div>`}).join('')+(C.max_chuva?`<p class="note" style="margin-top:6px">O risco na barra é a meta na chuva (${Object.values(C.max_chuva)[0]}).</p>`:'');
 }
-if(PERTO.length||VEM.length){
+if(PERTO.length||VEM.length||BAIXAR.length){
  document.getElementById('pertoRegra').hidden=false;document.getElementById('pertoMax').textContent=fmt(D.lot['Lote 3'].hi,1);
- document.getElementById('perto').innerHTML=PERTO.map(({c,k,to})=>TR(c.v,`<b>${fmt(c.tot,1)} L</b>`,(c.l===to?'Pode ficar no '+to.replace('Lote ','L'):c.l.replace('Lote ','L').replace('Primíparas','Prim.')+' → '+to.replace('Lote ','L'))+' ›',`Pare em ${k} dias (${c.parto})`)).join('')||'<p class="note">Nenhuma vaca hoje.</p>';
+ const secaEm=c=>{const [d,m,a]=c.parto.split('/').map(Number),x=new Date(a<100?2000+a:a,m-1,d-55);return String(x.getDate()).padStart(2,'0')+'/'+String(x.getMonth()+1).padStart(2,'0')}, cur=l=>l.replace('Lote ','L').replace('Primíparas','Prim.');
+ const LP=(x,rot)=>TR(x.c.v,`<b>${fmt(x.c.tot,1)} L</b> <span class="note">${cur(x.c.l)}</span>`,rot+' ›',`Seca ${x.k===55?'hoje':x.k===56?'amanhã':`em ${x.k-55} dias`} (${secaEm(x.c)}) · pare em ${x.k} dias`);
+ // vermelho só acima de 40 L no último controle (Danilo, 29/12/2026: perto de 30 L já não é tão perigoso secar)
+ const ja=[...PERTO.filter(x=>x.k>=55&&x.k<=75),...BAIXAR].sort((a,b)=>b.c.tot-a.c.tot),dp=PERTO.filter(x=>x.k>75);
+ const rot=x=>x.c.l==='Lote 3'?'Baixar o leite':'Descer para o L3',ver=ja.filter(x=>x.c.tot>40),cal=ja.filter(x=>x.c.tot<=40);
+ document.getElementById('perto').innerHTML=(ver.length?`<div class="alerta"><b>Alerta: mais de 40 L e perto de secar</b><span>Faltam 20 dias ou menos. Baixar o leite já.</span></div>`+ver.map(x=>LP(x,`<span class="al">${rot(x)}</span>`)).join(''):'')
+  +(cal.length?`<div class="alerta am"><b>Atenção: baixar o leite até secar</b><span>Até 40 L e faltam 20 dias ou menos.</span></div>`+cal.map(x=>LP(x,`<span class="al am">${rot(x)}</span>`)).join(''):'')
+  +dp.map(x=>LP(x,x.c.l===x.to?'Pode ficar no '+cur(x.to):cur(x.c.l)+' → '+cur(x.to))).join('')
+  +(PASSOU.length?`<div class="note" style="border-top:1px solid var(--line);padding-top:10px"><b>A data de secar já passou (conferir se secou):</b><div style="margin-top:6px">${Vs(PASSOU.map(x=>x.c.v))}</div></div>`:'')||'<p class="note">Nenhuma vaca hoje.</p>';
  const e={};VEM.forEach(x=>(e[x.e]=e[x.e]||[]).push(x.c.v));
- document.getElementById('pertoVem').innerHTML=VEM.length?'<b>Entram nas próximas 3 semanas:</b><div class="kv" style="margin-top:6px">'+Object.entries(e).map(([n,v])=>`<div><b class="l">em ${n} ${n==1?'dia':'dias'}</b><div>${Vs(v)}</div></div>`).join('')+'</div>':'';
+ document.getElementById('pertoVem').innerHTML=VEM.length?'<b>Chegam aos 90 dias nas próximas 3 semanas:</b><div class="kv" style="margin-top:6px">'+Object.entries(e).map(([n,v])=>`<div><b class="l">em ${n} ${n==1?'dia':'dias'}</b><div>${Vs(v)}</div></div>`).join('')+'</div>':'';
 }
 document.getElementById('mud').innerHTML=D.mud.map(r=>`<div class="card" style="cursor:default"><div>${Vs(r[0].split(', '))}</div><span class="note">${C.conf}: ${r[1]} → ${C.at}: <b style="color:var(--fg)">${r[2]}</b></span></div>`).join('');
 document.getElementById('seg').innerHTML=(D.seg_txt??(`Seguiram a configuração de ${C.conf}: `+(D.seguiram.length?'movimentações de '+Vs(D.seguiram)+'; ':'')+D.seguiram_extra));
