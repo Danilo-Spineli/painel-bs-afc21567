@@ -12,6 +12,8 @@ Site estático (GitHub Pages) instalado como app no celular.
 4. Não mexa em `index.html` para trocar dados. Ele lê tudo dos JSON.
 5. Commits sem nome nem e-mail pessoal (autor `Painel <painel@users.noreply.github.com>` ou `Claude <noreply@anthropic.com>`).
 
+6. **A cada versão publicada, suba os dois números juntos**: `painel-vN` no `sw.js` e `const VERSAO=N` no `index.html`. É assim que o app descobre que há versão nova e se atualiza sozinho; se só um subir, ele não atualiza.
+
 ## Atualizar a reprodução (Prodap)
 - Fonte: PDFs mais recentes da pasta do Drive `01_Prodap_Veterinario/Reproducao` ("Matrizes Gestantes" e "Matrizes a secar").
 - Substitua `reproducao.json` inteiro (não tem histórico; sempre o Prodap mais recente). Campos: `data`, `gestantes[]` (v, cat, ult, ins, doses, touro, parto, raca, iep, partos), `secar[]` (v, parto, sec), `resumo`, `touros`, `previsao[]` (mês, partos novilhas, partos vacas, total, secagens, matrizes em lactação).
