@@ -22,7 +22,11 @@ function mensagens(){
  const secHoje=R.secar.filter(s=>dif(s.sec)===0), secAmanha=R.secar.filter(s=>dif(s.sec)===1), parHoje=R.gestantes.filter(g=>dif(g.parto)===0);
  const sec=(L,txt)=>L.length&&M.push({title:T+'Secagem',body:txt+L.map(nota).join(', '),url:'reproducao.html#secagens',tag:'fbs-secagem'});
  if(MODO==='vespera'){sec(secAmanha,'Secar amanhã: ');lac(1,d=>`Amanhã (${d.slice(0,5)}) tem Lactotropin`);return M}
+ // secou uma do L3 = abriu vaga: diz quem pode descer (a 20 dias ou menos de secar, a que dá mais leite primeiro)
+ const abre=secHoje.filter(s=>D.vac.some(c=>c.v===s.v&&c.l==='Lote 3')).length;
+ const fila=D.vac.filter(c=>['Lote 1','Lote 2','Primíparas'].includes(c.l)&&c.parto&&!c.secou&&dif(c.parto)>55&&dif(c.parto)<=75).sort((x,y)=>y.tot-x.tot).slice(0,abre).map(c=>c.v);
  sec(secHoje,'Secar hoje: ');
+ if(fila.length)M[M.length-1].body+=`. Abre vaga no Lote 3: pode descer ${fila.join(', ')}, se ainda não desceu`;
  if(parHoje.length)M.push({title:T+'Parto',body:'Parto previsto hoje: '+parHoje.map(g=>g.v+(g.cat==='novilha'?' (novilha)':'')).join(', '),url:'reproducao.html#partos',tag:'fbs-parto'});
  return M;
 }

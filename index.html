@@ -182,8 +182,15 @@ details.read .body p{margin:0}
 .vg .bar{position:relative;height:8px;border-radius:4px;background:var(--neutral-bg);margin-top:6px}
 .vg .bar i{position:absolute;inset:0 auto 0 0;border-radius:4px}.vg .bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--fg)}
 .vg .sai{margin-top:8px;font-size:.95rem}
+.espera{border-left:4px solid var(--l3);border-radius:8px;background:var(--neutral-bg);padding:10px 12px;margin:8px 0;font-size:.95rem}
+.fl{margin-top:6px}
 .alerta{border-left:4px solid var(--warn);background:var(--warn-bg);border-radius:8px;padding:10px 12px;margin:8px 0 4px;display:grid;gap:2px}.alerta b{color:var(--warn)}.alerta span{font-size:.92rem}.al{color:var(--warn);font-weight:700}
-.alerta.am{--am:#8a5a00;--ambg:#fdf0cf;border-color:#d99a1c;background:var(--ambg);margin-top:14px}.alerta.am b,.al.am{color:var(--amt)}
+.alerta.am{border-color:#d99a1c;background:#fdf0cf;color:#3a2a00;margin-top:14px}.alerta.am b{color:#7a4f00}.al.am{color:#8a5a00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .alerta.am{background:#3a2d10;color:#f5e6c0}:root:not([data-theme="light"]) .alerta.am b,:root:not([data-theme="light"]) .al.am{color:#f0b84a}}
+:root[data-theme="dark"] .alerta.am{background:#3a2d10;color:#f5e6c0}:root[data-theme="dark"] .alerta.am b,:root[data-theme="dark"] .al.am{color:#f0b84a}
+.alerta.ok{border-color:#3d9468;background:#e6f4ec;color:#173a28;margin-top:14px}.alerta.ok b,.al.ok{color:#1c6a44}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .alerta.ok{background:#14301f;color:#d5ecdf}:root:not([data-theme="light"]) .alerta.ok b,:root:not([data-theme="light"]) .al.ok{color:#6cc79a}}
+:root[data-theme="dark"] .alerta.ok{background:#14301f;color:#d5ecdf}:root[data-theme="dark"] .alerta.ok b,:root[data-theme="dark"] .al.ok{color:#6cc79a}
 :root{--amt:#8a5a00}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 6px}
 .seg button{font:600 .98rem var(--body);min-height:46px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--fg);cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:6px 12px;text-align:left}
@@ -280,7 +287,7 @@ details.read .body p{margin:0}
     <div id="sug"></div>
     <div id="pertoBox" hidden><div id="perto"></div><div class="note" style="margin-top:10px" id="pertoVem"></div></div>
     <div class="note" style="margin-top:8px" id="so05"></div>
-    <details class="como"><summary>Como a conta é feita</summary><p class="note" id="sugRegra">Produção em <span class="dAnt"></span> e em <span class="dAt"></span> dentro da faixa de <span class="dAt"></span> do lote de destino.</p><p class="note" id="pertoRegra" hidden><b>Perto do parto:</b> até 90 dias para parir não sobe de lote. A tendência é o Lote 3; pode ficar no Lote 2 se passar do máximo da faixa do Lote 3 (<span id="pertoMax"></span> L), mas só até 20 dias antes de secar. Aí precisa ir para o Lote 3, ou já estar nele, para baixar o leite até secar. Vermelho: deu mais de 40 L no último controle. Amarelo: 40 L ou menos. Primíparas ficam no lote delas até 30 dias para secar.</p></details></div>
+    <details class="como"><summary>Como a conta é feita</summary><p class="note" id="sugRegra">Produção em <span class="dAnt"></span> e em <span class="dAt"></span> dentro da faixa de <span class="dAt"></span> do lote de destino.</p><p class="note" id="pertoRegra" hidden><b>Perto do parto:</b> até 90 dias para parir não sobe de lote. A tendência é o Lote 3; pode ficar no Lote 2 se passar do máximo da faixa do Lote 3 (<span id="pertoMax"></span> L), mas só até 20 dias antes de secar. Aí precisa ir para o Lote 3, ou já estar nele, para baixar o leite até secar. No último controle, até 35 L pode secar; de 35 a 40 L é risco (amarelo); acima de 40 L é risco maior (vermelho). A preferência é secar no Lote 3. Com ele cheio, quem dá até 35 L pode secar no Lote 2; quem dá mais ganha vaga extra ou troca a 10 dias de secar. Primíparas ficam no lote delas até 30 dias para secar.</p></details></div>
   <details class="panel dob"><summary>O que mudou de <span class="dConf"></span> para <span class="dAt"></span></summary><div class="stack" id="mud"></div>
     <p class="note" style="margin-top:8px" id="seg"></p></details>
   <details class="panel dob"><summary>Próximos partos</summary><p class="note">Vacas e novilhas com parto previsto nos próximos 60 dias (Prodap <span class="dRepro"></span>). Entram no pós-parto.</p><div class="kv" id="partos" style="margin-top:6px"></div></details>
@@ -508,12 +515,22 @@ const TR=(v,meio,dir,sub)=>`<button class="tr" data-v="${v}"><span class="id">${
 // nota 0 a 10 (uma casa): quantas de cada 10 vacas dão menos leite que ela, na conta 3:1. Na tela, litros são sempre os do último controle
 const conta=c=>c.t14==null?c.tot:(3*c.tot+c.t14)/4, TODAS=D.vac.filter(c=>!c.secou).map(conta);
 const n10=n=>(n/10).toFixed(1).replace('.',','), notaDe=x=>Math.floor(100*TODAS.filter(y=>y<x).length/TODAS.length), notaMin=l=>Math.ceil(100*TODAS.filter(y=>y<D.lot[l].lo).length/TODAS.length), NOTA=C.regra_sug>=3;
+// águas = dezembro a março (Danilo, 29/12/2026): vale max_chuva; no resto do ano, max
+const REF=escolhido&&LISTA.length&&LISTA[0].id!==escolhido?new Date(C.data_iso+'T00:00:00'):new Date(new Date().setHours(0,0,0,0)), AGUAS=[11,0,1,2].includes(REF.getMonth());
+const nLote=l=>D.vac.filter(c=>c.l===l&&!c.secou).length+(D.sem_reg||[]).filter(x=>x.l===l).length, limLote=l=>AGUAS&&(C.max_chuva||{})[l]||(C.max||{})[l];
+const diaMes=n=>{const x=new Date(REF);x.setDate(x.getDate()+n);return String(x.getDate()).padStart(2,'0')+'/'+String(x.getMonth()+1).padStart(2,'0')};
+// fila do L3: a 20 dias ou menos de secar, a que dá mais leite primeiro. A preferência é sempre o L3 (Danilo, 29/12/2026). Sem vaga: até 35 L pode secar no L2; acima disso, a 10 dias de secar abre vaga extra ou troca por uns dias
+const F3=PERTO.filter(x=>x.k>=55&&x.k<=75).sort((a,b)=>b.c.tot-a.c.tot), V3=C.max?limLote('Lote 3')-nLote('Lote 3'):0, S3=PASSOU.filter(x=>x.c.l==='Lote 3').map(x=>x.c.v);
+F3.forEach((x,i)=>{const s=x.k-55;x.st=i<V3?'Tem vaga: descer':x.c.tot<=35?'L3 se abrir vaga, senão L2':s<=10?'Vaga extra ou troca já':`Vaga extra ou troca em ${diaMes(s-10)}`});
+const PROX=BAIXAR.length?{d:BAIXAR[0].k-55,v:BAIXAR.filter(x=>x.k===BAIXAR[0].k).map(x=>x.c.v)}:null;
+const TROCA=D.vac.filter(c=>c.l==='Lote 3'&&!c.secou&&!BAIXAR.some(x=>x.c===c)&&!PASSOU.some(x=>x.c===c)).sort((a,b)=>b.tot-a.tot).slice(0,3).map(c=>c.v);
+const blocoL3=()=>`<div class="espera"><b>${V3>0?`O Lote 3 tem só ${V3} ${V3===1?'vaga':'vagas'}`:`O Lote 3 está cheio (${nLote('Lote 3')} de ${limLote('Lote 3')})`}.</b> Vão primeiro as que estão perto de secar. As da lista abaixo só descem se sobrar vaga.${F3.length?`<div class="fl"><b>Fila:</b> ${F3.map(x=>`${x.c.v} (${x.st.toLowerCase().replace(/l([23])/g,'L$1')})`).join(', ')}</div>`:''}${S3.length?`<div class="fl"><b>Conferir:</b> se ${S3.join(', ')} já secaram, abrem ${S3.length} vagas.</div>`:''}${PROX?`<div class="fl"><b>Próxima vaga:</b> ${diaMes(PROX.d)}, quando secar ${PROX.v.join(', ')}.</div>`:''}${F3.some(x=>/troca/.test(x.st))&&TROCA.length?`<div class="fl"><b>Para trocar por uns dias:</b> ${TROCA.join(', ')}. São as que dão mais leite lá e não estão perto de secar.</div>`:''}</div>`;
 const GR=[];D.sug.forEach(([v,to])=>{const sobe=to<byV[v].l,n=(sobe?'Sobem para o ':'Descem para o ')+to;let g=GR.find(x=>x.n===n);if(!g)GR.push(g={n,v:[],lim:sobe?to:byV[v].l});g.v.push(v)});
 if(PERTO.length||VEM.length||BAIXAR.length)GR.push({n:'Perto do parto',perto:1,v:[...PERTO.filter(x=>x.k>=55),...BAIXAR].map(x=>x.c.v)});
 const abreGrupo=i=>{const g=GR[i];if(!g)return;
  [...document.getElementById('sugTabs').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
  document.getElementById('pertoBox').hidden=!g.perto;
- document.getElementById('sug').innerHTML=g.perto?'':(NOTA?`<p class="note" style="margin:8px 0">O ${g.lim} começa na nota <b style="color:var(--fg)">${n10(notaMin(g.lim))}</b>.</p>`:'')+g.v.map(v=>{const c=byV[v];return NOTA?TR(v,`<b>${fmt(c.tot,1)} L</b> <span class="note">DEL ${c.de??'-'}</span>`,`<span class="nt">Nota ${n10(conta(c)>=D.lot[g.lim].lo?Math.max(notaDe(conta(c)),notaMin(g.lim)):notaDe(conta(c)))}</span> ›`,`Hoje no ${c.l}${D.hist[v]?' · '+D.hist[v]:''}`):TR(v,`${c.t14==null?'':fmt(c.t14,1)+' → '}<b>${fmt(c.tot,1)} L</b>`,`DEL ${c.de??'-'} ›`,`Hoje no ${c.l}${D.hist[v]?' · '+D.hist[v]:''}`)}).join('')};
+ document.getElementById('sug').innerHTML=g.perto?'':(NOTA?`<p class="note" style="margin:8px 0">O ${g.lim} começa na nota <b style="color:var(--fg)">${n10(notaMin(g.lim))}</b>.</p>`:'')+(g.n==='Descem para o Lote 3'&&C.max&&V3<=F3.length?blocoL3():'')+g.v.map(v=>{const c=byV[v];return NOTA?TR(v,`<b>${fmt(c.tot,1)} L</b> <span class="note">DEL ${c.de??'-'}</span>`,`<span class="nt">Nota ${n10(conta(c)>=D.lot[g.lim].lo?Math.max(notaDe(conta(c)),notaMin(g.lim)):notaDe(conta(c)))}</span> ›`,`Hoje no ${c.l}${D.hist[v]?' · '+D.hist[v]:''}`):TR(v,`${c.t14==null?'':fmt(c.t14,1)+' → '}<b>${fmt(c.tot,1)} L</b>`,`DEL ${c.de??'-'} ›`,`Hoje no ${c.l}${D.hist[v]?' · '+D.hist[v]:''}`)}).join('')};
 document.getElementById('sugTabs').innerHTML=GR.map(g=>`<button aria-pressed="false">${g.n.replace('Lote ','L')}<b>${g.v.length}</b></button>`).join('');
 [...document.getElementById('sugTabs').children].forEach((b,i)=>b.onclick=()=>abreGrupo(i));abreGrupo(0);
 document.getElementById('sug').onclick=document.getElementById('perto').onclick=e=>{const b=e.target.closest('.tr');if(b)openCow(b.dataset.v)};
@@ -534,18 +551,20 @@ if(C.regra_sug>=3&&C.max){
   while(o.length<3&&a.length){const m=Math.min(...a.map(leite)),b=a.filter(c=>leite(c)-m<=1).sort((x,y)=>(y.de??0)-(x.de??0))[0];o.push(b);a=a.filter(c=>c!==b)}
   return o.slice(0,3)};
  document.getElementById('vagasBox').hidden=false;
- document.getElementById('vagas').innerHTML=D.L.map(l=>{const n=D.vac.filter(c=>c.l===l).length+(D.sem_reg||[]).filter(x=>x.l===l).length,m=C.max[l],mc=(C.max_chuva||{})[l],r=(C.recuperar||[]).filter(v=>byV[v]&&byV[v].l===l),f=n>=m;
-  return `<div class="vg"><div class="l1"><b>${l}</b><span class="${f?'cheio':''}">${f?'Cheio':(m-n)+(m-n===1?' vaga':' vagas')}</span><span class="note">${n} de ${m}</span></div><div class="bar"><i style="width:${Math.min(100,n/m*100)}%;background:${COL[l]}"></i>${mc?`<u style="left:${mc/m*100}%"></u>`:''}</div>${f?`<div class="sai">Se chegar uma, sai: ${Vs(fila(l).map(c=>c.v))}</div>`:''}${r.length?`<div class="note" style="margin-top:4px">${r.join(', ')}: fica para recuperar (queda brusca)</div>`:''}</div>`}).join('')+(C.max_chuva?`<p class="note" style="margin-top:6px">O risco na barra é a meta na chuva (${Object.values(C.max_chuva)[0]}).</p>`:'');
+ document.getElementById('vagas').innerHTML=D.L.map(l=>{const n=nLote(l),m=C.max[l],lim=limLote(l),r=(C.recuperar||[]).filter(v=>byV[v]&&byV[v].l===l),f=n>=lim;
+  const est=n>=m?'Cheio':n>lim?`${n-lim} acima da meta`:n===lim?'No limite':(lim-n)+(lim-n===1?' vaga':' vagas');
+  return `<div class="vg"><div class="l1"><b>${l}</b><span class="${f?'cheio':''}">${est}</span><span class="note">${n} de ${lim}${lim<m?` (máx. ${m})`:''}</span></div><div class="bar"><i style="width:${Math.min(100,n/m*100)}%;background:${COL[l]}"></i>${lim<m?`<u style="left:${lim/m*100}%"></u>`:''}</div>${f&&l!=='Lote 3'?`<div class="sai">Se chegar uma, sai: ${Vs(fila(l).map(c=>c.v))}</div>`:''}${l==='Lote 3'&&F3.length?`<div class="sai">${V3>0?`Tem vaga: pode descer ${Vs(F3.slice(0,V3).map(x=>x.c.v))}`:PROX?`Próxima vaga em ${diaMes(PROX.d)} (seca ${PROX.v.join(', ')})`:''}</div>`:''}${r.length?`<div class="note" style="margin-top:4px">${r.join(', ')}: fica para recuperar (queda brusca)</div>`:''}</div>`}).join('')+(AGUAS?'<p class="note" style="margin-top:6px">Águas (dezembro a março): vale a meta menor, marcada com o risco na barra.</p>':'');
 }
 if(PERTO.length||VEM.length||BAIXAR.length){
  document.getElementById('pertoRegra').hidden=false;document.getElementById('pertoMax').textContent=fmt(D.lot['Lote 3'].hi,1);
  const secaEm=c=>{const [d,m,a]=c.parto.split('/').map(Number),x=new Date(a<100?2000+a:a,m-1,d-55);return String(x.getDate()).padStart(2,'0')+'/'+String(x.getMonth()+1).padStart(2,'0')}, cur=l=>l.replace('Lote ','L').replace('Primíparas','Prim.');
  const LP=(x,rot)=>TR(x.c.v,`<b>${fmt(x.c.tot,1)} L</b> <span class="note">${cur(x.c.l)}</span>`,rot+' ›',`Seca ${x.k===55?'hoje':x.k===56?'amanhã':`em ${x.k-55} dias`} (${secaEm(x.c)}) · pare em ${x.k} dias`);
- // vermelho só acima de 40 L no último controle (Danilo, 29/12/2026: perto de 30 L já não é tão perigoso secar)
+ // último controle: até 35 L pode secar, 35 a 40 risco, acima de 40 risco maior (Danilo, 29/12/2026)
  const ja=[...PERTO.filter(x=>x.k>=55&&x.k<=75),...BAIXAR].sort((a,b)=>b.c.tot-a.c.tot),dp=PERTO.filter(x=>x.k>75);
- const rot=x=>x.c.l==='Lote 3'?'Baixar o leite':'Descer para o L3',ver=ja.filter(x=>x.c.tot>40),cal=ja.filter(x=>x.c.tot<=40);
- document.getElementById('perto').innerHTML=(ver.length?`<div class="alerta"><b>Alerta: mais de 40 L e perto de secar</b><span>Faltam 20 dias ou menos. Baixar o leite já.</span></div>`+ver.map(x=>LP(x,`<span class="al">${rot(x)}</span>`)).join(''):'')
-  +(cal.length?`<div class="alerta am"><b>Atenção: baixar o leite até secar</b><span>Até 40 L e faltam 20 dias ou menos.</span></div>`+cal.map(x=>LP(x,`<span class="al am">${rot(x)}</span>`)).join(''):'')
+ const rot=x=>x.c.l==='Lote 3'?x.c.tot<=35?'Pode secar no L3':'Baixar o leite':(F3.find(y=>y.c===x.c)||{st:'Descer para o L3'}).st,ver=ja.filter(x=>x.c.tot>40),cal=ja.filter(x=>x.c.tot>35&&x.c.tot<=40),bom=ja.filter(x=>x.c.tot<=35);
+ document.getElementById('perto').innerHTML=(ver.length?`<div class="alerta"><b>Risco maior: mais de 40 L</b><span>Faltam 20 dias ou menos para secar. Baixar o leite já.</span></div>`+ver.map(x=>LP(x,`<span class="al">${rot(x)}</span>`)).join(''):'')
+  +(cal.length?`<div class="alerta am"><b>Risco: de 35 a 40 L</b><span>Faltam 20 dias ou menos para secar. Baixar o leite.</span></div>`+cal.map(x=>LP(x,`<span class="al am">${rot(x)}</span>`)).join(''):'')
+  +(bom.length?`<div class="alerta ok"><b>Pode secar: até 35 L</b><span>Faltam 20 dias ou menos para secar.</span></div>`+bom.map(x=>LP(x,`<span class="al ok">${rot(x)}</span>`)).join(''):'')
   +dp.map(x=>LP(x,x.c.l===x.to?'Pode ficar no '+cur(x.to):cur(x.c.l)+' → '+cur(x.to))).join('')
   +(PASSOU.length?`<div class="note" style="border-top:1px solid var(--line);padding-top:10px"><b>A data de secar já passou (conferir se secou):</b><div style="margin-top:6px">${Vs(PASSOU.map(x=>x.c.v))}</div></div>`:'')||'<p class="note">Nenhuma vaca hoje.</p>';
  const e={};VEM.forEach(x=>(e[x.e]=e[x.e]||[]).push(x.c.v));
