@@ -187,7 +187,7 @@ details.read .body p{margin:0}
 .seg button b{font:700 1.2rem var(--display)}
 .seg button[aria-pressed=true]{border:2px solid var(--accent);color:var(--accent);padding:5px 11px}
 .tr{display:grid;grid-template-columns:3.6rem 1fr auto;gap:2px 8px;align-items:baseline;width:100%;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer}
-.tr .id{font:700 1.15rem var(--display)}.tr .h{grid-column:2/4;color:var(--muted);font-size:.88rem}
+.tr .nt{color:var(--fg);font-weight:700}.tr .id{font:700 1.15rem var(--display)}.tr .h{grid-column:2/4;color:var(--muted);font-size:.88rem}
 .vlink{font:700 1rem var(--body);font-variant-numeric:tabular-nums;color:var(--accent);background:var(--accent-soft);border:1px solid transparent;border-radius:6px;padding:3px 8px;margin:2px 1px;cursor:pointer;display:inline-block}
 .vlink:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
 .prio{border-left:4px solid var(--accent);padding:8px 12px;display:grid;gap:6px}
@@ -496,15 +496,18 @@ if(C.regra_sug>=3){
  // subir só se der para ficar mais de 21 dias (um controle) antes de chegar aos 90 do parto
  D.sug=D.sug.filter(([v,to])=>{const c=byV[v];return !fora.has(v)&&!(c&&c.parto&&to<c.l&&falta(c)-90<=21)});D.so_atual=D.so_atual.map(([a,v])=>[a,v.filter(z=>!fora.has(z))]).filter(x=>x[1].length);
 }
-if(C.regra_sug>=3)document.getElementById('sugRegra').innerHTML='Conta do leite: peso 3 no último controle e 1 no anterior.<br><b>Subir:</b> passou da faixa do lote e alcança o mínimo do lote de cima.<br><b>Descer:</b> ficou abaixo da faixa do lote e cabe no de baixo.';
+if(C.regra_sug>=3)document.getElementById('sugRegra').innerHTML='<b>Litros:</b> sempre o que a vaca deu no último controle.<br><b>Nota:</b> vai de 0 a 10 e compara o leite dela com o das outras vacas. Nota 8 = dá mais leite que 8 de cada 10. O último controle vale 3 vezes mais que o anterior.<br><b>Subir:</b> passou da faixa do lote e alcança o mínimo do lote de cima.<br><b>Descer:</b> ficou abaixo da faixa do lote e cabe no de baixo.';
 else if(C.regra_sug>=2)document.getElementById('sugRegra').innerHTML=`Em ${C.ant} e em ${C.at}:<br><b>Subir:</b> deu o mínimo do lote de destino ou mais.<br><b>Descer:</b> não passou do máximo do lote de destino.`;
 const TR=(v,meio,dir,sub)=>`<button class="tr" data-v="${v}"><span class="id">${v}</span><span>${meio}</span><span class="note">${dir}</span>${sub?`<span class="h">${sub}</span>`:''}</button>`;
-const GR=[];D.sug.forEach(([v,to])=>{const sobe=to<byV[v].l,n=(sobe?'Sobem para o ':'Descem para o ')+to;let g=GR.find(x=>x.n===n);if(!g)GR.push(g={n,v:[]});g.v.push(v)});
+// nota 0 a 10 (uma casa): quantas de cada 10 vacas dão menos leite que ela, na conta 3:1. Na tela, litros são sempre os do último controle
+const conta=c=>c.t14==null?c.tot:(3*c.tot+c.t14)/4, TODAS=D.vac.filter(c=>!c.secou).map(conta);
+const n10=n=>(n/10).toFixed(1).replace('.',','), notaDe=x=>Math.floor(100*TODAS.filter(y=>y<x).length/TODAS.length), notaMin=l=>Math.ceil(100*TODAS.filter(y=>y<D.lot[l].lo).length/TODAS.length), NOTA=C.regra_sug>=3;
+const GR=[];D.sug.forEach(([v,to])=>{const sobe=to<byV[v].l,n=(sobe?'Sobem para o ':'Descem para o ')+to;let g=GR.find(x=>x.n===n);if(!g)GR.push(g={n,v:[],lim:sobe?to:byV[v].l});g.v.push(v)});
 if(PERTO.length||VEM.length)GR.push({n:'Perto do parto',perto:1,v:PERTO.map(x=>x.c.v)});
 const abreGrupo=i=>{const g=GR[i];if(!g)return;
  [...document.getElementById('sugTabs').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
  document.getElementById('pertoBox').hidden=!g.perto;
- document.getElementById('sug').innerHTML=g.perto?'':g.v.map(v=>{const c=byV[v];return TR(v,`${c.t14==null?'':fmt(c.t14,1)+' → '}<b>${fmt(c.tot,1)} L</b>`,`DEL ${c.de??'-'} ›`,`Hoje no ${c.l}${D.hist[v]?' · '+D.hist[v]:''}`)}).join('')};
+ document.getElementById('sug').innerHTML=g.perto?'':(NOTA?`<p class="note" style="margin:8px 0">O ${g.lim} começa na nota <b style="color:var(--fg)">${n10(notaMin(g.lim))}</b>.</p>`:'')+g.v.map(v=>{const c=byV[v];return NOTA?TR(v,`<b>${fmt(c.tot,1)} L</b> <span class="note">DEL ${c.de??'-'}</span>`,`<span class="nt">Nota ${n10(conta(c)>=D.lot[g.lim].lo?Math.max(notaDe(conta(c)),notaMin(g.lim)):notaDe(conta(c)))}</span> ›`,`Hoje no ${c.l}${D.hist[v]?' · '+D.hist[v]:''}`):TR(v,`${c.t14==null?'':fmt(c.t14,1)+' → '}<b>${fmt(c.tot,1)} L</b>`,`DEL ${c.de??'-'} ›`,`Hoje no ${c.l}${D.hist[v]?' · '+D.hist[v]:''}`)}).join('')};
 document.getElementById('sugTabs').innerHTML=GR.map(g=>`<button aria-pressed="false">${g.n.replace('Lote ','L')}<b>${g.v.length}</b></button>`).join('');
 [...document.getElementById('sugTabs').children].forEach((b,i)=>b.onclick=()=>abreGrupo(i));abreGrupo(0);
 document.getElementById('sug').onclick=document.getElementById('perto').onclick=e=>{const b=e.target.closest('.tr');if(b)openCow(b.dataset.v)};
