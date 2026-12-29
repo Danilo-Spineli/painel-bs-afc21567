@@ -8,12 +8,13 @@ Formato **maior.média.menor** (versionamento semântico), só para controle int
 
 O número `painel-vN` do `sw.js` é outra coisa: é o contador da cópia guardada no celular (sobe a cada mudança que o celular precisa baixar).
 
-**Versão atual: 2.8.0** (29/12/2026)
+**Versão atual: 2.9.0** (29/12/2026)
 
 Ideia para depois: o rebanho (bezerras, novilhas e famílias) para a fazenda toda.
 
 ## 2.0 · Rebanho do Danilo (23/12)
 O app nasceu como controle de leite e foi juntando Reprodução (1.1), Lactotropin (1.4), avisos (1.3 e 1.13) e linhagem (1.10). Com o rebanho, que pela primeira vez traz bezerras, partos e famílias, deixa de ser só de leite.
+- 2.9.0 · Quadro "Reserva para subir": 2 vacas por lote para mastite ou outro imprevisto. "Saída do pós-parto" só indica saída quando falta vaga, na ordem do DEL. Número de partos de mais 27 vacas.
 - 2.8.0 · Lote 3 nas águas (dezembro a março): limite 16 (32 na seca), fila de quem desce, próxima vaga, vaga extra ou troca a 10 dias de secar; risco em três níveis (até 35 L, 35 a 40, acima de 40); o aviso de "Secar hoje" diz quem pode descer. Corrige as cores do amarelo no tema escuro.
 - 2.7.2 · Perto do parto: a 20 dias de secar a vaca vai para o L3 para baixar o leite; vermelho só acima de 40 L; lista de quem já passou da data de secar.
 - 2.7.1 · Trocas sugeridas: nota de 0 a 10 no lugar da conta 3:1; litros na tela são sempre os do último controle.

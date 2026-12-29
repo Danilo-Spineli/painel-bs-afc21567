@@ -25,6 +25,10 @@ Site estático (GitHub Pages) instalado como app no celular.
   - Não sugerir subida de vaca a até 90 dias do parto, nem se ela ficaria 21 dias ou menos no lote novo. A tela também filtra isso pela data do dia e monta o quadro "Perto do parto" sozinha (Primíparas: 30 dias antes da secagem).
   - Vaca de 60 a 100 dias com pouco leite não desce: vai para Prioridades. Lote 2 deve ficar com mais vacas que o Lote 1.
   - `cfg.max` e `cfg.max_chuva` = limites por lote. `cfg.recuperar` = vacas com queda brusca que ficam no lote (saem da fila); revisar a cada controle. A fila "quem sai" é calculada na tela.
+  - Pós-parto (Danilo, 29/12/2026): ninguém sai só por sair; só quando chega vaca parida e não há vaga, a de DEL mais alto primeiro. `cfg.prev_parto` = data prevista do parto no Prodap, usada só para quem está sem DEL na folha (a tela diz "DEL perto de"); refazer a cada controle e tirar quem ganhar DEL certo.
+  - Reserva para subir (Danilo, 29/12/2026): até 2 vacas por lote, logo abaixo das sugeridas, calculadas na tela, para mastite (a vaca vai para o L3) ou outro imprevisto.
+  - `cfg.conferir` = vacas fora das sugestões, reservas e trocas até o veterinário confirmar. Limpar quando ele responder.
+  - Número de partos: o "Controle Leiteiro" do Prodap (Drive, `01_Prodap_Veterinario/Controle_Lactacao`) traz "Nº Lac." de todas em leite. Brincos seguem a ordem de nascimento (760 a 799 = 1ª cria em dez/2026), mas estimativa por brinco não entra como registro sem o Danilo confirmar.
   - `so_atual` fica `[]`. Escreva o histórico em `hist`.
 - Regra do Danilo: vaca que não aparece no último controle de leite não está sendo ordenhada (tratar como seca). A tela cruza isso sozinha com `dados.json`.
 - Antes de substituir, copie do `reproducao.json` atual para o campo `anterior` do novo: `data`, `total`, `lactacao`, `secas`, `novilhas`, `is_geral`, `iep_medio`, `partos_medio` (aparece discreto embaixo de cada número do Resumo; a divisão lactação/secas/novilhas fica escondida, abre com um toque).

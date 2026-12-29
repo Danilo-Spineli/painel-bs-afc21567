@@ -288,11 +288,11 @@ details.read .body p{margin:0}
     <div id="pertoBox" hidden><div id="perto"></div><div class="note" style="margin-top:10px" id="pertoVem"></div></div>
     <div class="note" style="margin-top:8px" id="so05"></div>
     <details class="como"><summary>Como a conta é feita</summary><p class="note" id="sugRegra">Produção em <span class="dAnt"></span> e em <span class="dAt"></span> dentro da faixa de <span class="dAt"></span> do lote de destino.</p><p class="note" id="pertoRegra" hidden><b>Perto do parto:</b> até 90 dias para parir não sobe de lote. A tendência é o Lote 3; pode ficar no Lote 2 se passar do máximo da faixa do Lote 3 (<span id="pertoMax"></span> L), mas só até 20 dias antes de secar. Aí precisa ir para o Lote 3, ou já estar nele, para baixar o leite até secar. No último controle, até 35 L pode secar; de 35 a 40 L é risco (amarelo); acima de 40 L é risco maior (vermelho). A preferência é secar no Lote 3. Com ele cheio, quem dá até 35 L pode secar no Lote 2; quem dá mais ganha vaga extra ou troca a 10 dias de secar. Primíparas ficam no lote delas até 30 dias para secar.</p></details></div>
+  <div class="panel" id="reservaBox" hidden><h2>Reserva para subir</h2><div id="reserva"></div></div>
   <details class="panel dob"><summary>O que mudou de <span class="dConf"></span> para <span class="dAt"></span></summary><div class="stack" id="mud"></div>
     <p class="note" style="margin-top:8px" id="seg"></p></details>
   <details class="panel dob"><summary>Próximos partos</summary><p class="note">Vacas e novilhas com parto previsto nos próximos 60 dias (Prodap <span class="dRepro"></span>). Entram no pós-parto.</p><div class="kv" id="partos" style="margin-top:6px"></div></details>
-  <details class="panel dob"><summary>Saída do pós-parto</summary><div id="pp"></div>
-    <p class="note" style="margin-top:8px">Destino Primíparas depende do número de lactação da vaca.</p></details>
+  <details class="panel dob"><summary>Saída do pós-parto</summary><div id="pp"></div></details>
 </section>
 </main>
 
@@ -495,6 +495,7 @@ pick(C.vaca_inicial);
 // regra_sug 2 (dez/2026): subir não tem teto e descer não tem piso; controles antigos seguem com o texto da regra antiga
 // regra_sug 3 (Danilo, 29/12/2026): até 90 dias para parir não sobe; vai para o L3, ou fica no L2 se passar do máximo da faixa do L3, mas só até 75 dias (seca 55 dias antes do parto e precisa de uns 20 dias no L3 para baixar o leite).
 // Primíparas podem ficar no lote delas até faltar 30 dias para secar (secagem = 55 dias antes do parto, como no Prodap); aí entram na mesma regra
+const CF=new Set(C.conferir||[]); // cfg.conferir: fora das sugestões, reservas e trocas até o veterinário confirmar (Danilo, 29/12/2026)
 let PERTO=[],VEM=[],BAIXAR=[],PASSOU=[]; // BAIXAR: já no L3 a 75 dias ou menos do parto; PASSOU: data de secar já passou
 if(C.regra_sug>=3){
  const ref=escolhido&&LISTA.length&&LISTA[0].id!==escolhido?new Date(C.data_iso+'T00:00:00'):new Date(new Date().setHours(0,0,0,0));
@@ -507,7 +508,7 @@ if(C.regra_sug>=3){
  PASSOU=pr.filter(x=>x.k<55).sort((a,b)=>a.k-b.k);
  const fora=new Set(PERTO.map(x=>x.c.v));
  // subir só se der para ficar mais de 21 dias (um controle) antes de chegar aos 90 do parto
- D.sug=D.sug.filter(([v,to])=>{const c=byV[v];return !fora.has(v)&&!(c&&c.parto&&to<c.l&&falta(c)-90<=21)});D.so_atual=D.so_atual.map(([a,v])=>[a,v.filter(z=>!fora.has(z))]).filter(x=>x[1].length);
+ D.sug=D.sug.filter(([v,to])=>{const c=byV[v];return !fora.has(v)&&!(c&&c.parto&&to<c.l&&falta(c)-90<=21)&&!CF.has(v)});D.so_atual=D.so_atual.map(([a,v])=>[a,v.filter(z=>!fora.has(z))]).filter(x=>x[1].length);
 }
 if(C.regra_sug>=3)document.getElementById('sugRegra').innerHTML='<b>Litros:</b> sempre o que a vaca deu no último controle.<br><b>Nota:</b> vai de 0 a 10 e compara o leite dela com o das outras vacas. Nota 8 = dá mais leite que 8 de cada 10. O último controle vale 3 vezes mais que o anterior.<br><b>Subir:</b> passou da faixa do lote e alcança o mínimo do lote de cima.<br><b>Descer:</b> ficou abaixo da faixa do lote e cabe no de baixo.';
 else if(C.regra_sug>=2)document.getElementById('sugRegra').innerHTML=`Em ${C.ant} e em ${C.at}:<br><b>Subir:</b> deu o mínimo do lote de destino ou mais.<br><b>Descer:</b> não passou do máximo do lote de destino.`;
@@ -523,7 +524,7 @@ const diaMes=n=>{const x=new Date(REF);x.setDate(x.getDate()+n);return String(x.
 const F3=PERTO.filter(x=>x.k>=55&&x.k<=75).sort((a,b)=>b.c.tot-a.c.tot), V3=C.max?limLote('Lote 3')-nLote('Lote 3'):0, S3=PASSOU.filter(x=>x.c.l==='Lote 3').map(x=>x.c.v);
 F3.forEach((x,i)=>{const s=x.k-55;x.st=i<V3?'Tem vaga: descer':x.c.tot<=35?'L3 se abrir vaga, senão L2':s<=10?'Vaga extra ou troca já':`Vaga extra ou troca em ${diaMes(s-10)}`});
 const PROX=BAIXAR.length?{d:BAIXAR[0].k-55,v:BAIXAR.filter(x=>x.k===BAIXAR[0].k).map(x=>x.c.v)}:null;
-const TROCA=D.vac.filter(c=>c.l==='Lote 3'&&!c.secou&&!BAIXAR.some(x=>x.c===c)&&!PASSOU.some(x=>x.c===c)).sort((a,b)=>b.tot-a.tot).slice(0,3).map(c=>c.v);
+const TROCA=D.vac.filter(c=>c.l==='Lote 3'&&!c.secou&&!CF.has(c.v)&&!BAIXAR.some(x=>x.c===c)&&!PASSOU.some(x=>x.c===c)).sort((a,b)=>b.tot-a.tot).slice(0,3).map(c=>c.v);
 const blocoL3=()=>`<div class="espera"><b>${V3>0?`O Lote 3 tem só ${V3} ${V3===1?'vaga':'vagas'}`:`O Lote 3 está cheio (${nLote('Lote 3')} de ${limLote('Lote 3')})`}.</b> Vão primeiro as que estão perto de secar. As da lista abaixo só descem se sobrar vaga.${F3.length?`<div class="fl"><b>Fila:</b> ${F3.map(x=>`${x.c.v} (${x.st.toLowerCase().replace(/l([23])/g,'L$1')})`).join(', ')}</div>`:''}${S3.length?`<div class="fl"><b>Conferir:</b> se ${S3.join(', ')} já secaram, abrem ${S3.length} vagas.</div>`:''}${PROX?`<div class="fl"><b>Próxima vaga:</b> ${diaMes(PROX.d)}, quando secar ${PROX.v.join(', ')}.</div>`:''}${F3.some(x=>/troca/.test(x.st))&&TROCA.length?`<div class="fl"><b>Para trocar por uns dias:</b> ${TROCA.join(', ')}. São as que dão mais leite lá e não estão perto de secar.</div>`:''}</div>`;
 const GR=[];D.sug.forEach(([v,to])=>{const sobe=to<byV[v].l,n=(sobe?'Sobem para o ':'Descem para o ')+to;let g=GR.find(x=>x.n===n);if(!g)GR.push(g={n,v:[],lim:sobe?to:byV[v].l});g.v.push(v)});
 if(PERTO.length||VEM.length||BAIXAR.length)GR.push({n:'Perto do parto',perto:1,v:[...PERTO.filter(x=>x.k>=55),...BAIXAR].map(x=>x.c.v)});
@@ -534,8 +535,29 @@ const abreGrupo=i=>{const g=GR[i];if(!g)return;
 document.getElementById('sugTabs').innerHTML=GR.map(g=>`<button aria-pressed="false">${g.n.replace('Lote ','L')}<b>${g.v.length}</b></button>`).join('');
 [...document.getElementById('sugTabs').children].forEach((b,i)=>b.onclick=()=>abreGrupo(i));abreGrupo(0);
 document.getElementById('sug').onclick=document.getElementById('perto').onclick=e=>{const b=e.target.closest('.tr');if(b)openCow(b.dataset.v)};
-const g={};D.vac.filter(c=>c.l==='Pós-parto').sort((a,b)=>b.tot-a.tot).forEach(c=>{(g[faixaDe(c.tot)]=g[faixaDe(c.tot)]||[]).push(c)});
-document.getElementById('pp').innerHTML='<div class="stack">'+Object.entries(g).map(([k,a])=>`<div><div style="font-weight:700;margin-bottom:4px">Cabe na faixa de: ${k}</div><div class="tags">${a.map(c=>`<button class="tag" data-v="${c.v}" title="${fmt(c.tot,1)} L · ${c.de??'-'} DEL">${c.v}</button>`).join('')}</div><div class="note" style="margin-top:3px">${a.map(c=>`${c.v}: ${fmt(c.tot,1)} L, ${c.de??'-'} DEL`).join(' · ')}</div></div>`).join('')+'</div>';
+const DT=s=>{const[d,m,y]=s.split('/').map(Number);return new Date(y<100?2000+y:y,m-1,d)};
+// Reserva (Danilo, 29/12/2026): 2 vacas por lote, logo abaixo das sugeridas, para subir se sair vaca por mastite (vai para o L3) ou outro imprevisto. Mesmas regras de subir: fora quem está perto do parto ou ficaria 21 dias ou menos; até 1 L de diferença vai a de DEL menor
+if(C.regra_sug>=3&&C.max){
+ const sg=new Set(D.sug.map(s=>s[0])),rec=new Set([...(C.recuperar||[]),...CF]),dias=c=>c.parto?Math.round((DT(c.parto)-REF)/864e5):999;
+ const res=(de,para)=>{let a=D.vac.filter(c=>c.l===de&&!c.secou&&!sg.has(c.v)&&!rec.has(c.v)&&dias(c)-90>21&&conta(c)>=D.lot[para].lo);const o=[];
+  while(o.length<2&&a.length){const m=Math.max(...a.map(conta)),b=a.filter(c=>m-conta(c)<=1).sort((x,y)=>(x.de??999)-(y.de??999))[0];o.push(b);a=a.filter(c=>c!==b)}return o};
+ const r1=res('Lote 2','Lote 1'),r2=res('Lote 3','Lote 2'),q=(n,o,s)=>`<div style="font-weight:700;margin-top:12px">${n}</div>`+(o.length?o.map((c,i)=>TR(c.v,`<b>${fmt(c.tot,1)} L</b> <span class="note">DEL ${c.de??'-'}</span>`,`${i+1}ª reserva ›`,`Hoje no ${c.l}${s}`)).join(''):'<p class="note">Nenhuma vaca alcança a faixa agora.</p>')+(o.length===1?'<p class="note">Só esta alcança a faixa agora.</p>':'');
+ document.getElementById('reservaBox').hidden=false;
+ document.getElementById('reserva').innerHTML='<p class="note">Para quando sair vaca de um lote por mastite ou outro imprevisto. Primeiro sobem as sugeridas; depois, estas.</p>'+q('Para o Lote 1',r1,'')+q('Para o Lote 2',r2,'. Se está lá por mastite, conferir o prazo')
+  +(r1[0]&&r2[0]?`<div class="espera"><b>Deu mastite no Lote 1:</b> ela vai para o L3, a ${r1[0].v} sobe para o L1 e a ${r2[0].v} para o L2.<div class="fl"><b>Deu mastite no Lote 2:</b> ela vai para o L3 e a ${r2[0].v} sobe para o L2.</div><div class="fl">Assim nenhum lote muda de tamanho.</div><div class="fl"><b>Saiu por outro motivo:</b> sobem as mesmas${F3[0]?`, e a vaga que sobra no L3 fica para a ${F3[0].c.v}`:', e sobra uma vaga no L3'}.</div></div>`:'')+(CF.size?`<p class="note" style="margin-top:10px"><b>A confirmar com o veterinário:</b> ${[...CF].join(', ')}. Ficam fora das sugestões e das reservas até a resposta.</p>`:'');
+ document.getElementById('reserva').onclick=e=>{const b=e.target.closest('.tr');if(b)openCow(b.dataset.v)}}
+// Pós-parto: só sai alguém quando falta vaga para vaca parida (Danilo, 29/12/2026). Ordem: DEL mais alto; sem DEL na folha, vale a data prevista do parto no Prodap (cfg.prev_parto)
+const DIAC=new Date(C.data_iso+'T00:00:00');
+const delPP=c=>c.de??((C.prev_parto||{})[c.v]?Math.round((DIAC-DT(C.prev_parto[c.v]))/864e5):null);
+const filaPP=()=>D.vac.filter(c=>c.l==='Pós-parto'&&!c.secou&&delPP(c)!=null).sort((a,b)=>delPP(b)-delPP(a)||a.tot-b.tot);
+if(C.regra_sug>=3&&C.max){const n=nLote('Pós-parto'),m=limLote('Pós-parto'),v=m-n,o=filaPP(),
+ px=Object.entries(D.proximos_partos.reduce((a,p)=>{if(DT(p[1])>=REF)(a[p[1]]=a[p[1]]||[]).push(p[0]);return a},{})).sort((a,b)=>DT(a[0])-DT(b[0]))[0],
+ vai=c=>c.pa===1?'Primíparas':faixaDe(c.tot).replace(/Acima.*/,'Lote 1').replace(/Abaixo.*/,'Lote 3').replace(/Lote /g,'L').replace(' / ',' ou ');
+ document.getElementById('pp').innerHTML=`<div class="espera"><b>${v>0?`Tem ${v} ${v===1?'vaga':'vagas'} (${n} de ${m}). Ninguém precisa sair.`:`Cheio (${n} de ${m}). Só sai quando chegar vaca parida.`}</b>${px?`<div class="fl"><b>Próximos partos previstos:</b> ${px[0].slice(0,5)}, ${px[1].length} ${px[1].length===1?'vaca':'animais'}.</div>`:''}</div>
+ <p class="note" style="margin:12px 0 4px">Se precisar de vaga, sai nesta ordem (mais tempo de parida primeiro):</p>`+o.slice(0,5).map(c=>TR(c.v,`<b>${fmt(c.tot,1)} L</b>`,`${c.de!=null?'DEL '+c.de:'DEL perto de '+delPP(c)} ›`,`${c.pa===1?'Vai para as ':'Cabe no '}${vai(c)}${c.de==null?` · parto previsto era ${C.prev_parto[c.v].slice(0,5)}`:''}`)).join('');
+ document.getElementById('pp').onclick=e=>{const b=e.target.closest('.tr');if(b)openCow(b.dataset.v)}}
+else{const g={};D.vac.filter(c=>c.l==='Pós-parto').sort((a,b)=>b.tot-a.tot).forEach(c=>{(g[faixaDe(c.tot)]=g[faixaDe(c.tot)]||[]).push(c)});
+document.getElementById('pp').innerHTML='<div class="stack">'+Object.entries(g).map(([k,a])=>`<div><div style="font-weight:700;margin-bottom:4px">Cabe na faixa de: ${k}</div><div class="tags">${a.map(c=>`<button class="tag" data-v="${c.v}" title="${fmt(c.tot,1)} L · ${c.de??'-'} DEL">${c.v}</button>`).join('')}</div><div class="note" style="margin-top:3px">${a.map(c=>`${c.v}: ${fmt(c.tot,1)} L, ${c.de??'-'} DEL`).join(' · ')}</div></div>`).join('')+'</div>';}
 document.querySelectorAll('#pp .tag').forEach(b=>b.onclick=()=>openCow(b.dataset.v));
 
 // links de vaca em qualquer lugar
@@ -546,7 +568,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.vlink');if(b){o
 if(C.regra_sug>=3&&C.max){
  const leite=c=>c.t14==null?c.tot:(3*c.tot+c.t14)/4, rec=new Set(C.recuperar||[]), perto=new Map(PERTO.map(x=>[x.c.v,x.k]));
  const fila=l=>{let a=D.vac.filter(c=>c.l===l&&!c.secou&&!rec.has(c.v));
-  if(l==='Pós-parto')return a.filter(c=>c.de!=null).sort((x,y)=>y.de-x.de).slice(0,3);
+  if(l==='Pós-parto')return filaPP().slice(0,3);
   const o=a.filter(c=>perto.has(c.v)).sort((x,y)=>perto.get(x.v)-perto.get(y.v)||leite(x)-leite(y));a=a.filter(c=>!perto.has(c.v));
   while(o.length<3&&a.length){const m=Math.min(...a.map(leite)),b=a.filter(c=>leite(c)-m<=1).sort((x,y)=>(y.de??0)-(x.de??0))[0];o.push(b);a=a.filter(c=>c!==b)}
   return o.slice(0,3)};
