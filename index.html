@@ -307,7 +307,7 @@ const qs=new URLSearchParams(location.search), escolhido=(qs.get('c')||'').repla
 let OFF=false;
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
 // Atualiza sozinho: ao abrir ou voltar para o app, vê se há versão nova; baixa tudo antes de recarregar, para internet lenta não devolver a tela velha. VERSAO = mesmo número do painel-vN do sw.js
-const VERSAO=70;
+const VERSAO=71;
 try{navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='versao?'&&e.ports[0])e.ports[0].postMessage(VERSAO)});navigator.serviceWorker.startMessages()}catch(e){}
 (()=>{let indo=false,ult=0;
  const ver=async()=>{if(indo||document.hidden||Date.now()-ult<20000)return;indo=true;ult=Date.now();
@@ -399,6 +399,8 @@ document.getElementById('turnos').innerHTML=`<tr><th>Ordenha</th><th>Litros</th>
 document.getElementById('turnonote').textContent=PRI?'':`Em ${C.ant} a noite ficou ${fmt(C.noite_vs_manha_ant,1)}% abaixo da manhã.`;
 document.getElementById('scLeg').innerHTML=D.L.map(l=>`<span><i style="background:${COL[l]}"></i>${l}</span>`).join('');
 
+// vaca ordenhada sem os 3 turnos (sem_reg): aparece no lote, na busca, na ficha e na fila do pós-parto, mas fora de médias e rankings (Danilo, 30/12/2026)
+const SR=D.sem_reg||[], semT=x=>{const a=[['m','manhã'],['t','tarde'],['n','noite']].filter(k=>x[k[0]]==null).map(k=>k[1]);return 'sem '+a.join(' e ')}, temT=(x,s)=>[['m','manhã'],['t','tarde'],['n','noite']].filter(k=>x[k[0]]!=null).map(k=>`${k[1]} ${fmt(x[k[0]],1)} L`).join(s);
 // lotes
 let cur='Lote 1';
 const chips=document.getElementById('lotchips');
@@ -406,20 +408,20 @@ function drawLot(){
  chips.innerHTML=D.L.map(l=>`<button class="chip" aria-pressed="${l===cur}" data-l="${l}">${l}</button>`).join('');
  chips.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cur=b.dataset.l;drawLot()});
  const s=D.lot[cur];
- document.getElementById('lothead').innerHTML=`<span><b>${s.n}</b> vacas</span><span><b>${fmt(s.tot)}</b> L</span><span>média <b>${fmt(s.mu)}</b> L</span><span>DEL médio em ${C.at} <b>${fmt(s.de,0)}</b> d</span><span class="faixa">Faixa: 2 de cada 3 vacas entre ${fmt(s.lo,1)} e ${fmt(s.hi,1)} L</span>`;
+ document.getElementById('lothead').innerHTML=`<span><b>${s.n+SR.filter(x=>x.l===cur).length}</b> vacas${SR.some(x=>x.l===cur)?` (${s.n} com medida completa)`:''}</span><span><b>${fmt(s.tot)}</b> L</span><span>média <b>${fmt(s.mu)}</b> L</span><span>DEL médio em ${C.at} <b>${fmt(s.de,0)}</b> d</span><span class="faixa">Faixa: 2 de cada 3 vacas entre ${fmt(s.lo,1)} e ${fmt(s.hi,1)} L</span>`;
  const rows=D.vac.filter(c=>c.l===cur).sort((a,b)=>b.tot-a.tot);
  const L=document.getElementById('lotlist');
- L.innerHTML=rows.map((c,i)=>`<button class="row" data-v="${c.v}"><span class="rk">${i+1}º</span><span><span class="id">${c.v}</span><span class="sub">${tDel(c)}${c.parto?'<br>prenhe':''}</span></span><span class="val">${fmt(c.tot)} L<span class="sub">${c.t14==null?(PRI?'':'sem '+C.ant):delta(c.tot,c.t14)+' vs '+C.ant}</span></span><span class="pill ${sig(c.s)}">${sig(c.s)}</span></button>`).join('');
+ L.innerHTML=rows.map((c,i)=>`<button class="row" data-v="${c.v}"><span class="rk">${i+1}º</span><span><span class="id">${c.v}</span><span class="sub">${tDel(c)}${c.parto?'<br>prenhe':''}</span></span><span class="val">${fmt(c.tot)} L<span class="sub">${c.t14==null?(PRI?'':'sem '+C.ant):delta(c.tot,c.t14)+' vs '+C.ant}</span></span><span class="pill ${sig(c.s)}">${sig(c.s)}</span></button>`).join('')+SR.filter(x=>x.l===cur).map(x=>`<button class="row" data-v="${x.v}"><span class="rk">-</span><span><span class="id">${x.v}</span><span class="sub">${tDel(x)}</span></span><span class="val"><span class="sub">${temT(x,'<br>')}</span></span><span class="pill">${semT(x).toUpperCase()}</span></button>`).join('');
  L.querySelectorAll('.row').forEach(r=>r.onclick=()=>openCow(r.dataset.v));
 }
 drawLot();
 
 // vaca
 const q=document.getElementById('q'), res=document.getElementById('res');
-const ALL=[...D.vac.map(c=>c.v),...D.saidas.map(x=>x.v),...(D.semmed||[]).map(x=>x.v)];
+const ALL=[...D.vac.map(c=>c.v),...SR.map(x=>x.v),...D.saidas.map(x=>x.v),...(D.semmed||[]).map(x=>x.v)];
 let selV=null;
 function drawGrid(){
- document.getElementById('grid').innerHTML=D.L.map(l=>`<div><div style="font-weight:700;margin-bottom:4px;color:${COL[l]}">${l}</div><div class="tags">${D.vac.filter(c=>c.l===l).map(c=>c.v).sort((x,y)=>x.localeCompare(y,'pt',{numeric:true})).map(v=>`<button class="tag${v===selV?' on':''}" data-v="${v}">${v}</button>`).join('')}</div></div>`).join('');
+ document.getElementById('grid').innerHTML=D.L.map(l=>`<div><div style="font-weight:700;margin-bottom:4px;color:${COL[l]}">${l}</div><div class="tags">${[...D.vac,...SR].filter(c=>c.l===l).map(c=>c.v).sort((x,y)=>x.localeCompare(y,'pt',{numeric:true})).map(v=>`<button class="tag${v===selV?' on':''}" data-v="${v}">${v}</button>`).join('')}</div></div>`).join('');
  document.querySelectorAll('#grid .tag').forEach(b=>b.onclick=()=>{pick(b.dataset.v);window.scrollTo({top:0,behavior:'smooth'})});
 }
 function search(){
@@ -427,7 +429,7 @@ function search(){
  if(!t){res.innerHTML='';return}
  if(ALL.includes(t)){res.innerHTML='';pick(t);return}
  const hits=ALL.filter(v=>v.includes(t)).slice(0,12);
- res.innerHTML=hits.length?hits.map(v=>{const c=byV[v];return `<button data-v="${v}">${v}<small>${c?c.l+' · '+fmt(c.tot,1)+' L':'fora das folhas'}</small></button>`}).join(''):`<span class="note">Nenhuma vaca com "${t}" no número.</span>`;
+ res.innerHTML=hits.length?hits.map(v=>{const c=byV[v];return `<button data-v="${v}">${v}<small>${c?c.l+' · '+fmt(c.tot,1)+' L':SR.some(x=>x.v===v)?SR.find(x=>x.v===v).l+' · '+semT(SR.find(x=>x.v===v)):'fora das folhas'}</small></button>`}).join(''):`<span class="note">Nenhuma vaca com "${t}" no número.</span>`;
  res.querySelectorAll('button').forEach(b=>b.onclick=()=>pick(b.dataset.v));
 }
 let rkSel=0; // ranking que as setas seguem: 0 lote, 1 fazenda
@@ -449,6 +451,12 @@ function timeline(el,v){
 }
 function drawCow(v){
  const el=document.getElementById('cow'); const c=byV[v];
+ const sr=c?null:SR.find(x=>x.v===v);if(sr){const t=k=>sr[k]==null?'-':fmt(sr[k]);
+  el.innerHTML=`<div class="cowtop"><h3>${v}</h3></div><div class="cowhead"><span class="pill">${semT(sr).toUpperCase()}</span><span class="note">${sr.l}</span></div>
+  <p class="note">Sem os três turnos não dá para fechar o leite do dia. Conta no lote, mas fica fora da média e do ranking até o próximo controle.</p>
+  <div class="facts turnos"><div class="fact"><small>Manhã</small><b>${t('m')}</b></div><div class="fact"><small>Tarde</small><b>${t('t')}</b></div><div class="fact"><small>Noite</small><b>${t('n')}</b></div></div>
+  <div class="facts" style="margin-top:8px"><div class="fact"><small>Lactação</small>${sr.de==null?'<b>DEL não informado</b>':delHoje(sr)==null?`<b>${sr.de} dias em ${C.at}</b>`:`<b>Hoje: ${delHoje(sr)} dias</b><b>${C.at}: ${sr.de} dias</b>`}${sr.pa?`<i>${sr.pa} ${sr.pa>1?'partos':'parto'}</i>`:''}</div><div class="fact"><small>Secagem e parto</small><b>Sem previsão</b><i>${sr.rep||''}</i></div></div>
+  ${sr.raca?`<p class="note" style="margin-top:12px">Raça: ${racaTxt(sr)}</p>`:''}`;return}
  if(!c){const s=D.saidas.find(x=>x.v===v);
   const sm=(D.semmed||[]).find(x=>x.v===v);if(sm){el.innerHTML=`<div class="cowtop"><h3>${v}</h3></div><p class="lead">Sem produção registrada em ${C.at}: recém-parida, leite ainda sujo. Estava ${noLote(sm.l)}, DEL ${sm.de}. Fica fora das médias deste controle.</p>`;return}
   el.innerHTML=s?`<div class="cowtop"><h3>${v}</h3></div><p class="lead">Não aparece nas folhas de ${C.at}. Em ${C.ant} estava ${noLote(s.l14)}${s.t14?` com ${fmt(s.t14)} L`:''}.</p>`:'';return}
@@ -595,12 +603,12 @@ if(C.regra_sug>=3&&C.max){
 // Pós-parto: só sai alguém quando falta vaga para vaca parida (Danilo, 29/12/2026). Ordem: DEL mais alto; sem DEL na folha, vale a data prevista do parto no Prodap (cfg.prev_parto)
 const DIAC=new Date(C.data_iso+'T00:00:00');
 const delPP=c=>c.de??((C.prev_parto||{})[c.v]?Math.round((DIAC-DT(C.prev_parto[c.v]))/864e5):null);
-const filaPP=()=>D.vac.filter(c=>c.l==='Pós-parto'&&!c.secou&&delPP(c)!=null).sort((a,b)=>delPP(b)-delPP(a)||a.tot-b.tot);
+const filaPP=()=>[...D.vac,...SR].filter(c=>c.l==='Pós-parto'&&!c.secou&&delPP(c)!=null).sort((a,b)=>delPP(b)-delPP(a)||(a.tot||0)-(b.tot||0));
 if(C.regra_sug>=3&&C.max){const pe=document.getElementById('pp');pe.closest('details').hidden=true;document.getElementById('ppBox').appendChild(pe);const n=nLote('Pós-parto'),m=limLote('Pós-parto'),v=m-n,o=filaPP(),
  px=Object.entries(D.proximos_partos.reduce((a,p)=>{if(DT(p[1])>=REF)(a[p[1]]=a[p[1]]||[]).push(p[0]);return a},{})).sort((a,b)=>DT(a[0])-DT(b[0]))[0],
  vai=c=>c.pa===1?'Primíparas':faixaDe(c.tot).replace(/Acima.*/,'Lote 1').replace(/Abaixo.*/,'Lote 3').replace(/Lote /g,'L').replace(' / ',' ou ');
  document.getElementById('pp').innerHTML=`<div class="espera"><b>${v>0?`Tem ${v} ${v===1?'vaga':'vagas'} (${n} de ${m}). Ninguém precisa sair.`:`Cheio (${n} de ${m}). Só sai quando chegar vaca parida.`}</b>${px?`<div class="fl"><b>Próximos partos previstos:</b> ${px[0].slice(0,5)}, ${px[1].length} ${px[1].length===1?'vaca':'animais'}. ${px[1].length>Math.max(0,v)?`Vai precisar sair ${px[1].length-Math.max(0,v)}.`:'Cabem nas vagas.'}</div>`:''}</div>
- <p class="note" style="margin:12px 0 4px">Se precisar de vaga, sai nesta ordem (mais tempo de parida primeiro):</p>`+o.map((c,i)=>(i===5?'<div id="ppMais" hidden>':'')+TR(c.v,`<b>${fmt(c.tot,1)} L</b>`,`${c.de!=null?tDel(c):'DEL perto de '+delPP(c)} ›`,`${c.pa===1?'Vai para as ':'Cabe no '}${vai(c)}${c.de==null?` · parto previsto era ${C.prev_parto[c.v].slice(0,5)}`:''}`)).join('')+(o.length>5?`${(D.sem_reg||[]).filter(x=>x.l==='Pós-parto').length?`<p class="note" style="margin:8px 0">${D.sem_reg.filter(x=>x.l==='Pós-parto').map(x=>x.v).join(' e ')} também estão no lote, mas sem a medida completa do dia.</p>`:''}</div><button type="button" class="mais" id="ppBt">Ver mais ${o.length-5}</button>`:'');
+ <p class="note" style="margin:12px 0 4px">Se precisar de vaga, sai nesta ordem (mais tempo de parida primeiro):</p>`+o.map((c,i)=>(i===5?'<div id="ppMais" hidden>':'')+TR(c.v,c.tot==null?`<b>${semT(c)}</b>`:`<b>${fmt(c.tot,1)} L</b>`,`${c.de!=null?tDel(c):'DEL perto de '+delPP(c)} ›`,c.tot==null?`${temT(c,', ')}. Sem o leite do dia, não dá para indicar o lote.`:`${c.pa===1?'Vai para as ':'Cabe no '}${vai(c)}${c.de==null?` · parto previsto era ${C.prev_parto[c.v].slice(0,5)}`:''}`)).join('')+(o.length>5?`</div><button type="button" class="mais" id="ppBt">Ver mais ${o.length-5}</button>`:'');
  const bt=document.getElementById('ppBt');if(bt)bt.onclick=()=>{const m=document.getElementById('ppMais');m.hidden=!m.hidden;bt.textContent=m.hidden?`Ver mais ${o.length-5}`:'Ver menos'};
  document.getElementById('pp').onclick=e=>{const b=e.target.closest('.tr');if(b)openCow(b.dataset.v)}}
 else{const g={};D.vac.filter(c=>c.l==='Pós-parto').sort((a,b)=>b.tot-a.tot).forEach(c=>{(g[faixaDe(c.tot)]=g[faixaDe(c.tot)]||[]).push(c)});
