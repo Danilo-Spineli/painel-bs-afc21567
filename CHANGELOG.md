@@ -8,12 +8,13 @@ Formato **maior.média.menor** (versionamento semântico), só para controle int
 
 O número `painel-vN` do `sw.js` é outra coisa: é o contador da cópia guardada no celular (sobe a cada mudança que o celular precisa baixar).
 
-**Versão atual: 2.11.0** (29/12/2026)
+**Versão atual: 2.11.1** (29/12/2026)
 
 Ideia para depois: o rebanho (bezerras, novilhas e famílias) para a fazenda toda.
 
 ## 2.0 · Rebanho do Danilo (23/12)
 O app nasceu como controle de leite e foi juntando Reprodução (1.1), Lactotropin (1.4), avisos (1.3 e 1.13) e linhagem (1.10). Com o rebanho, que pela primeira vez traz bezerras, partos e famílias, deixa de ser só de leite.
+- 2.11.1 · Cronograma novo de Lactotropin (27/12): aplicações em 26/12 e 07/01.
 - 2.11.0 · O app se atualiza sozinho ao abrir ou voltar para ele. Saem do pós-parto: "Ver mais" e quantas vão precisar sair. Texto da ordem das sugestões mais claro.
 - 2.10.0 · Ficha: "Anterior" e "Próxima" pelo ranking do lote ou geral. Trocas: ranking no lugar da nota (a nota foi para o Comparar), botões novos com "Saem do pós-parto". Conta 3:1 corrigida: peso 1 é a média de todos os controles anteriores da lactação (entram 728 e 1689, sai 754). Legenda do período de chuva.
 - 2.9.1 · 694, 649 e 693 secaram: 3 vagas no Lote 3 para 742, 769 e 762.
