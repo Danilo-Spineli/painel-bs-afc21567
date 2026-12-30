@@ -8,12 +8,13 @@ Formato **maior.média.menor** (versionamento semântico), só para controle int
 
 O número `painel-vN` do `sw.js` é outra coisa: é o contador da cópia guardada no celular (sobe a cada mudança que o celular precisa baixar).
 
-**Versão atual: 2.13.2** (30/12/2026)
+**Versão atual: 2.13.3** (30/12/2026)
 
 Ideia para depois: o rebanho (bezerras, novilhas e famílias) para a fazenda toda.
 
 ## 2.0 · Rebanho do Danilo (23/12)
 O app nasceu como controle de leite e foi juntando Reprodução (1.1), Lactotropin (1.4), avisos (1.3 e 1.13) e linhagem (1.10). Com o rebanho, que pela primeira vez traz bezerras, partos e famílias, deixa de ser só de leite.
+- 2.13.3 · Datas de secagem do caderno da fazenda (Drive, 07_Cadernos/Controle_de_Secagem): dia em que secou e diferença para o previsto na ficha; vaca seca sai da aba Lactotropin e conta como seca na Reprodução.
 - 2.13.2 · Partos conforme o Acompanhamento de Rebanho de 30/12 (confirmado pelo Danilo): 613 com 4; 755 com 2, DEL contado da perda da cria em 08/12.
 - 2.13.1 · Reprodução, aba Vaca: ficha compacta, cabe na tela sem rolar; secagem ao lado do parto (fora da lista do Prodap = parto - 55 dias); Linhagem também para as não gestantes.
 - 2.13.0 · Reprodução, aba Vaca: ficha voltada para a gestação também para quem não está prenhe (a confirmar, vazia, não inseminada), leite embaixo, e botão "Ver ficha completa" (index.html#vaca-NNN).

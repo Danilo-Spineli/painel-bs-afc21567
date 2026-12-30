@@ -87,3 +87,6 @@ Espelhar na planilha do Drive.
 
 ### Ficha de gestação (Reprodução, aba Vaca)
 `reproducao.json` > `sit` guarda, para quem não está prenhe, último parto, inseminação, doses e touro do Acompanhamento de Rebanho (sem leite). `conf:1` = a confirmar. Se confirmar: parto = inseminação + 275 dias; secagem = parto - 55. Atualizar `sit` junto com cada relatório novo.
+
+### Cadernos da fazenda (Drive, `07_Cadernos`)
+Fonte oficial da fazenda, a mais atual que existe (Danilo, 30/12/2026): em conflito com o Prodap, vale o caderno. `Controle_de_Secagem` alimenta `reproducao.json` > `secou` (v: dd/mm/aaaa) e, para quem estava no último controle, `dados.json` > `vac[].secou` e `secou_em`. Quando a vaca parir, tirar de `secou`.
