@@ -195,7 +195,7 @@ details.read .body p{margin:0}
 .chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px}.chips .chip{padding:7px 4px;text-align:center;white-space:normal;line-height:1.2}.chips .chip b{display:block;font:700 1.25rem var(--display)}
 .kpi b small{font:600 1rem var(--body);text-transform:none;letter-spacing:0}
 .ev{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:center;width:100%;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer}
-.ev:first-of-type{border-top:0}.ev b{font:700 1.25rem var(--display)}.ev small{color:var(--muted);font-size:.9rem;text-align:right}
+.ev i{display:block;font-style:normal;color:var(--muted);font-size:.92rem;margin-top:2px}.ev:first-of-type{border-top:0}.ev b{font:700 1.25rem var(--display)}.ev small{color:var(--muted);font-size:.9rem;text-align:right}
 .seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:8px}
 .seg button{font:700 .95rem var(--body);padding:10px 6px;border:0;background:var(--bg);color:var(--muted);cursor:pointer}.seg button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
 .acima{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.acima div{background:var(--neutral-bg);border-radius:8px;padding:8px 6px;text-align:center}
@@ -320,7 +320,12 @@ Promise.all([fx('minhas.json'),fx('linhagem.json').catch(()=>({})),fx('dados.jso
  const ev=[];M.forEach(v=>{const s=S[v],g=G[v];if(s&&grupo(v)==='leite')ev.push([s.sec,v,'Secar']);if(g)ev.push([g.parto,v,g.cat==='novilha'?'Parto (novilha)':'Parto'])});
  ev.sort((a,b)=>toD(a[0])-toD(b[0]));
  const quando=s=>{const k=dias(s);return k<0?'data já passou':k===0?'hoje':k===1?'amanhã':`em ${k} dias`};
- const evs=a=>a.map(([d,v,o])=>`<button class="ev" data-v="${v}"><b>${v}</b><span>${o}</span><small>${curta(d)}<br>${quando(d)}</small></button>`).join('');
+ // litros e DEL na linha: em leite, último controle e DEL de hoje; seca, a última medida que teve (Danilo, 30/12/2026)
+ const DD=Math.max(0,Math.round((new Date().setHours(0,0,0,0)-new Date(D.cfg.data_iso+'T00:00:00'))/864e5));
+ const ld=v=>{const c=C[v];if(grupo(v)==='leite'&&c)return (c.tot!=null?n1(c.tot)+' L':'sem os 3 turnos')+(c.de!=null?` · DEL ${c.de}<br>em ${D.cfg.at} (hoje DEL ${c.de+DD})`:'');
+  for(let i=CS.length-1;i>=0;i--){const x=CS[i].vac.find(y=>y.v===v&&y.tot!=null);if(x)return `${n1(x.tot)} L${x.de!=null?' · DEL '+x.de:''}<br>em ${CS[i].cfg.at}, antes de secar`}return grupo(v)==='seca'?'sem medida nos controles':''};
+ const mDel=(a,k)=>{const x=a.filter(c=>c&&c.de!=null);return x.length?Math.round(x.reduce((s,c)=>s+c.de,0)/x.length)+k:'-'};
+ const evs=a=>a.map(([d,v,o])=>`<button class="ev" data-v="${v}"><b>${v}</b><span>${o}${ld(v)?`<i>${ld(v)}</i>`:''}</span><small>${curta(d)}<br>${quando(d)}</small></button>`).join('');
  let modo='todos',base='del',gr='leite';
  const linha=v=>{ // litros nos controles, com falha onde não foi medida
   const U=CS.slice(-6),p=U.map((K,i)=>{const c=K.vac.find(x=>x.v===v);return{i,at:K.cfg.at,t:c?c.tot:null}}),t=p.filter(x=>x.t!=null);if(t.length<2)return '';
@@ -356,7 +361,7 @@ Promise.all([fx('minhas.json'),fx('linhagem.json').catch(()=>({})),fx('dados.jso
  const topo=(v,n,d)=>`<div class="a1"><span class="br">${v}</span><span class="note">${F[v]&&F[v][2]?`<b class="nv">${F[v][2]}</b> `:''}${n}</span>${d?`<span class="lt">${d}</span>`:''}</div>`;
  // aba Animais
  const animal=v=>{const c=C[v],g=G[v],k=grupo(v);
-  if(k==='leite')return caixa(v,topo(v,`${c.l} · ${c.de!=null?'DEL hoje '+(c.de+Math.max(0,Math.round((new Date().setHours(0,0,0,0)-new Date(D.cfg.data_iso+'T00:00:00'))/864e5))):'sem DEL'}`,c.tot!=null?n2(c.tot)+' <small>L</small>':'<small>sem registro</small>')+prenhe(v)+parto(v)+obs(v)+fam(v));
+  if(k==='leite')return caixa(v,topo(v,`${c.l} · ${c.de!=null?`DEL ${c.de} (hoje ${c.de+DD})`:'sem DEL'}`,c.tot!=null?n2(c.tot)+' <small>L</small>':'<small>sem registro</small>')+prenhe(v)+parto(v)+obs(v)+fam(v));
   if(k==='seca')return caixa(v,topo(v,'seca')+(g?`<p><i>Prenhe</i> ${g.touro} · <i>parto</i> ${curta(g.parto)} · ${quando(g.parto)}</p>`:'<p><i>Sem prenhez no Prodap</i></p>')+parto(v)+obs(v)+linha(v)+fam(v));
   if(k==='novilha')return caixa(v,topo(v,'novilha')+(g?`<p><i>Prenhe</i> ${g.touro} · <i>parto</i> ${curta(g.parto)} · ${quando(g.parto)}</p>`:'')+obs(v)+fam(v));
   return caixa(v,topo(v,NA[v]?idade(v):'idade a confirmar')+(NA[v]?`<p><i>Nasceu em</i> ${curta(NA[v])}</p>`:'')+obs(v)+fam(v))};
@@ -449,7 +454,7 @@ Promise.all([fx('minhas.json'),fx('linhagem.json').catch(()=>({})),fx('dados.jso
   resumo(){const med=medidas(D),tot=totde(D),ftot=D.vac.reduce((x,c)=>x+c.tot,0);
    const pc=M.filter(pariu).sort((a,b)=>(ult(b)?+toD(ult(b)):9e15)-(ult(a)?+toD(ult(a)):9e15)),cc=pc.filter(cria);
    const pl=a=>a.map(v=>`<div class="pc"><b>${v}</b><span${cria(v)?'':' class="sr0"'}>${cria(v)||'cria sem registro'}</span><small>${ult(v)?curta(ult(v)):''}</small></div>`).join('');
-   return `<div class="kpis">${kpi('Animais',M.length,`${GR.leite.length} em leite · ${GR.seca.length} secas · ${GR.novilha.length} novilhas · ${GR.nova.length} bezerras`)}${kpi('Média por vaca',n2(tot/med.length)+' L',`fazenda: ${n2(ftot/D.vac.length)} L`)}</div>
+   return `<div class="kpis">${kpi('Animais',M.length,`${GR.leite.length} em leite · ${GR.seca.length} secas · ${GR.novilha.length} novilhas · ${GR.nova.length} bezerras`)}${kpi('Média por vaca',n2(tot/med.length)+' L',`fazenda: ${n2(ftot/D.vac.length)} L`)}${kpi('DEL médio em '+D.cfg.at,mDel(med.map(v=>C[v]),0)+' dias',`fazenda: ${mDel(D.vac,0)}<br>hoje: ${mDel(med.map(v=>C[v]).filter(c=>!c.secou),DD)} · fazenda: ${mDel(D.vac.filter(c=>!c.secou),DD)}`)}${kpi('Leite do dia',n2(tot)+' L',`${med.length} vacas em 13/12`.replace('13/12',D.cfg.at))}</div>
    <div class="panel"><h2>O que vem pela frente</h2>${evs(ev.slice(0,4))}${ev.length>4?`<details class="antes" style="margin-top:6px"><summary>Ver os outros ${ev.length-4}</summary><div style="padding:0 12px 6px">${evs(ev.slice(4))}</div></details>`:''}</div>
    <div class="panel"><h2>Último parto e cria</h2>${pl(cc.slice(0,5))}${cc.length>5?`<details class="antes" style="margin-top:6px"><summary>Ver os outros ${cc.length-5}</summary><div style="padding:0 12px 6px">${pl(cc.slice(5))}</div></details>`:''}</div>`},
   animais(){return `<div class="chips">${Object.keys(NG).filter(k=>GR[k].length).map(k=>`<button class="chip" data-g="${k}" aria-pressed="${k===gr}"><b>${GR[k].length}</b>${NG[k]}</button>`).join('')}</div><div class="stack" id="lst">${gr==='nova'?'<p class="note">Nascimento = data do parto da mãe no Prodap.</p>':''}${[...GR[gr]].sort(ordem[gr]).map(animal).join('')}</div>`},
