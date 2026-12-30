@@ -314,7 +314,7 @@ const qs=new URLSearchParams(location.search), escolhido=(qs.get('c')||'').repla
 let OFF=false;
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
 // Atualiza sozinho: ao abrir ou voltar para o app, vê se há versão nova; baixa tudo antes de recarregar, para internet lenta não devolver a tela velha. VERSAO = mesmo número do painel-vN do sw.js
-const VERSAO=74;
+const VERSAO=75;
 try{navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='versao?'&&e.ports[0])e.ports[0].postMessage(VERSAO)});navigator.serviceWorker.startMessages()}catch(e){}
 (()=>{let indo=false,ult=0;
  const ver=async()=>{if(indo||document.hidden||Date.now()-ult<20000)return;indo=true;ult=Date.now();
@@ -711,6 +711,8 @@ if(PRI){
  document.querySelector('#logistica > p.note').insertAdjacentHTML('afterend','<div class="panel"><p class="note">14/09 foi o primeiro controle registrado: não há configuração anterior para comparar nem dados de reprodução.</p></div>');
 }
 show('resumo'); // sempre abre no Resumo (não volta para a última aba)
+// link direto para a ficha (vem da Reprodução): #vaca-661
+const abreVaca=()=>{const k=location.hash.match(/^#vaca-(\d+)$/);if(k&&ALL.includes(k[1]))openCow(k[1])};abreVaca();addEventListener('hashchange',abreVaca);
 }
 </script>
 <script src="minhas.js"></script>

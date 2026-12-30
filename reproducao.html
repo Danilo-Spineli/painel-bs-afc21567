@@ -210,6 +210,8 @@ details.read .body p{margin:0}
 .ficha .num{font:700 2.6rem/1 var(--display);margin:0}
 .gst{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:-2px;font-size:.95rem;color:var(--muted)}
 .gst b{color:var(--fg);font-weight:700}
+.pill.CONF{background:#8a5a00;color:#fff}
+.irf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--accent);color:var(--surface);border-radius:10px;padding:14px 16px;font-weight:700;text-decoration:none}.irf span{font-weight:400;font-size:.92rem}
 #prev{font-size:.88rem}
 #prev+*{}
 .panel:has(#prev){padding-inline:10px}
@@ -289,13 +291,18 @@ Promise.all([fx('reproducao.json'),fx('dados.json').catch(()=>null)]).then(([R,D
  function ficha(v){
   const g=byG[v], c=byC[v], s=R.secar.find(x=>x.v===v), el=$('ficha');
   if(!g&&!c){el.innerHTML=`<p class="lead">Brinco ${v} não aparece no Prodap de ${R.data} nem no último controle.</p>`;return}
+  // ficha voltada para a gestação também para quem não está prenhe (Danilo, 30/12/2026). R.sit vem do Acompanhamento de Rebanho do Prodap. Se confirmar: parto = inseminação + 275 dias, secagem = parto - 55, como no Prodap
+  const curta=s=>s.replace(/\/20(\d\d)$/,'/$1'), x=!g&&R.sit&&R.sit.v[v], mais=(s,n)=>{const d=toD(s);d.setDate(d.getDate()+n);return d.toLocaleDateString('pt-BR')}, leite=c?`<div class="box"><small>Leite no controle de ${D.cfg.at}</small><span>${c.l} · ${c.tot!=null?c.tot.toLocaleString('pt-BR',{minimumFractionDigits:2})+' L/dia':'sem os 3 turnos'}${c.de!=null?' · DEL '+c.de:''}</span></div>`:'', ir=c?`<a class="irf" href="./#vaca-${v}">Ver ficha completa <span>leite, ranking e gráficos ›</span></a>`:'';
+  try{history.replaceState(null,'','#vaca-'+v)}catch(e){}
+  if(x){const F=(s,b,i)=>`<div class="fact"><small>${s}</small><b>${b}</b><i>${i||''}</i></div>`, pl=n=>`${n} dose${n>1?'s':''}`, hj=-dias(x.ult);
+   el.innerHTML=`<h3 class="num">${v}</h3><div class="gst"><span class="pill${x.conf?' CONF':''}">${x.conf?'A CONFIRMAR':x.ins?'VAZIA':'NÃO INSEMINADA'}</span>${x.conf?`<span>touro <b>${x.touro}</b></span>`:''}</div>
+   <div class="facts">${x.conf?F('Inseminação',x.ins,`há ${-dias(x.ins)} dias · ${pl(x.doses)}`)+F('Se confirmar',`Pare ${curta(mais(x.ins,275))}`,`seca em ${curta(mais(x.ins,220))}`):x.ins?F('Última inseminação',x.ins,`${x.perdeu?`perdeu a cria em ${x.perdeu.slice(0,5)}`:'não pegou'} · ${pl(x.doses)}`)+F('Próximo parto','Sem previsão','precisa inseminar de novo'):F('Inseminação','Nenhuma','depois do último parto')+F('Próximo parto','Sem previsão','')}${F('Parida há',`${hj} dias`,`último parto ${x.ult}`)}${F('Partos',c&&c.pa?`${c.pa} parto${c.pa>1?'s':''}`:'-',c&&c.raca&&c.raca!=='-'?`raça ${c.raca}`:'')}</div>${leite}${ir}<p class="note" style="margin:0">Reprodução: Prodap de ${R.sit.data}.</p>`;return}
   let h=`<h3 class="num">${v}</h3><div class="gst">${g?`<span class="pill ACIMA">GESTANTE</span><span>touro <b>${g.touro}</b></span>`:`<span class="pill">NÃO CONSTA COMO GESTANTE</span>`}</div>`;
   if(D&&!c&&g&&g.cat!=='novilha')h+=`<p class="note" style="margin:0">Não aparece no controle de ${D.cfg.at}: não estava sendo ordenhada.</p>`;
-  if(c)h+=`<p class="note" style="margin:0">Controle de ${D.cfg.at}: ${c.l} · ${c.tot!=null?c.tot.toLocaleString('pt-BR',{minimumFractionDigits:2})+' L/dia · DEL '+(c.de??'-'):'ordenhada, mas sem registro completo do dia'}</p>`;
   if(g)h+=`<div class="facts"><div class="fact"><small>Parto previsto</small><b>${g.parto}</b><i>${dias(g.parto)<0&&D?(byC[v]?`data passou · ordenhada em ${D.cfg.at}`:`<span class="passou">${-dias(g.parto)} dias de atraso · sem medida em ${D.cfg.at}</span>`):quando(g.parto)}</i></div><div class="fact"><small>Inseminação</small><b>${g.ins}</b><i>${g.doses} dose${g.doses>1?'s':''}</i></div><div class="fact"><small>Situação</small><b>${st(g)}</b><i>${D&&g.cat!=='novilha'?(byC[v]?(secou(v)?`secou depois do controle de ${D.cfg.at} (Prodap de ${pr})`:`ordenhada em ${D.cfg.at}`):`não ordenhada em ${D.cfg.at}`):''}${g.ult?` · último parto ${g.ult}`:''}</i></div><div class="fact"><small>Partos · IEP</small><b>${g.partos??'-'} parto${g.partos===1?'':'s'}</b><i>${g.iep?'IEP '+g.iep+' dias':'sem IEP'}</i></div></div><p class="note" style="margin:0">Raça: ${g.raca}</p>`;
   if(s)h+=`<div class="box"><small>Secagem</small><b>${s.sec}</b><span>${D&&!byC[v]?`já secou (não ordenhada em ${D.cfg.at})`:quando(s.sec)}</span></div>`;
   if(!g)h+=`<p class="note">${c&&c.rep?c.rep[0].toUpperCase()+c.rep.slice(1):`Não está na folha de gestantes do Prodap de ${R.data}`}.</p>`;
-  el.innerHTML=h;
+  el.innerHTML=h+leite+ir;
  }
  const ALL=[...new Set([...G.map(g=>g.v),...Object.keys(byC)])];
  function pick(v){$('q').value=v;$('res').innerHTML='';ficha(v)}
@@ -303,9 +310,9 @@ Promise.all([fx('reproducao.json'),fx('dados.json').catch(()=>null)]).then(([R,D
   const h=ALL.filter(v=>v.includes(t)).slice(0,12);$('res').innerHTML=h.length?h.map(v=>`<button data-v="${v}">${v}<small>${byG[v]?'gestante':'não gestante'}</small></button>`).join(''):`<span class="note">Nenhum brinco com "${t}".</span>`;
   $('res').querySelectorAll('button').forEach(b=>b.onclick=()=>pick(b.dataset.v))});
  document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b&&!b.closest('#res')){pick(b.dataset.v);show('vaca');scrollTo({top:0})}});
- pick(G[0].v);
+ if(!/^#vaca-\d+$/.test(location.hash)){const h0=location.hash;pick(G[0].v);try{history.replaceState(null,'',h0||location.pathname+location.search)}catch(e){}}
  try{const t=localStorage.getItem('rtab');if(t)show(t)}catch(e){}
- const abaHash=()=>{const h=location.hash.slice(1);if(['resumo','partos','secagens','vaca','vazias'].includes(h)){show(h);scrollTo({top:0})}};abaHash();addEventListener('hashchange',abaHash);
+ const abaHash=()=>{const h=location.hash.slice(1),k=h.match(/^vaca-(\d+)$/);if(k&&ALL.includes(k[1])){pick(k[1]);show('vaca');scrollTo({top:0});return}if(['resumo','partos','secagens','vaca','vazias'].includes(h)){show(h);scrollTo({top:0})}};abaHash();addEventListener('hashchange',abaHash);
 }).catch(()=>{document.querySelector('main').insertAdjacentHTML('afterbegin','<div class="panel" style="margin-top:16px">Não consegui carregar a reprodução. Verifique a internet e abra de novo.</div>')});
 </script>
 <script src="minhas.js"></script>

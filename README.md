@@ -84,3 +84,6 @@ Abre ao tocar e segurar o trevo. Para atualizar:
 - **História:** `rebanho.json` > `hist` (por animal) e `capitulos` (aba Histórias). Só na tela do rebanho; não pôr no Controle nem na Reprodução (pedido do Danilo).
 - **Observação:** `rebanho.json` > `obs`. Nada de venda ou dinheiro: o app é público.
 Espelhar na planilha do Drive.
+
+### Ficha de gestação (Reprodução, aba Vaca)
+`reproducao.json` > `sit` guarda, para quem não está prenhe, último parto, inseminação, doses e touro do Acompanhamento de Rebanho (sem leite). `conf:1` = a confirmar. Se confirmar: parto = inseminação + 275 dias; secagem = parto - 55. Atualizar `sit` junto com cada relatório novo.
