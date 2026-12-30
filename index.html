@@ -164,6 +164,13 @@ details.read .body p{margin:0}
 .row .sub{display:block;font:400 .9rem var(--body);color:var(--muted)}
 .row .val{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
 .row .val .sub{font-weight:400}
+.feitas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.feitas span{grid-column:1/-1;font-weight:600}
+.feitas button{font:600 1rem var(--body);padding:10px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--fg);cursor:pointer}
+.feitas button[aria-pressed=true]{border:2px solid var(--accent);color:var(--accent)}
+.tr .ps{display:block;margin-top:4px;padding-left:10px;border-left:2px solid var(--accent)}
+.tr .ps i{font-style:normal;color:var(--muted)}
+.tr .ps i::before{content:"("}.tr .ps i::after{content:")"}
 .card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:4px;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer;width:100%}
 .card .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .card .top b{font:700 1.15rem var(--display)}
@@ -307,7 +314,7 @@ const qs=new URLSearchParams(location.search), escolhido=(qs.get('c')||'').repla
 let OFF=false;
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
 // Atualiza sozinho: ao abrir ou voltar para o app, vê se há versão nova; baixa tudo antes de recarregar, para internet lenta não devolver a tela velha. VERSAO = mesmo número do painel-vN do sw.js
-const VERSAO=71;
+const VERSAO=72;
 try{navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='versao?'&&e.ports[0])e.ports[0].postMessage(VERSAO)});navigator.serviceWorker.startMessages()}catch(e){}
 (()=>{let indo=false,ult=0;
  const ver=async()=>{if(indo||document.hidden||Date.now()-ult<20000)return;indo=true;ult=Date.now();
@@ -607,9 +614,30 @@ const filaPP=()=>[...D.vac,...SR].filter(c=>c.l==='Pós-parto'&&!c.secou&&delPP(
 if(C.regra_sug>=3&&C.max){const pe=document.getElementById('pp');pe.closest('details').hidden=true;document.getElementById('ppBox').appendChild(pe);const n=nLote('Pós-parto'),m=limLote('Pós-parto'),v=m-n,o=filaPP(),
  px=Object.entries(D.proximos_partos.reduce((a,p)=>{if(DT(p[1])>=REF)(a[p[1]]=a[p[1]]||[]).push(p[0]);return a},{})).sort((a,b)=>DT(a[0])-DT(b[0]))[0],
  vai=c=>c.pa===1?'Primíparas':faixaDe(c.tot).replace(/Acima.*/,'Lote 1').replace(/Abaixo.*/,'Lote 3').replace(/Lote /g,'L').replace(' / ',' ou ');
- document.getElementById('pp').innerHTML=`<div class="espera"><b>${v>0?`Tem ${v} ${v===1?'vaga':'vagas'} (${n} de ${m}). Ninguém precisa sair.`:`Cheio (${n} de ${m}). Só sai quando chegar vaca parida.`}</b>${px?`<div class="fl"><b>Próximos partos previstos:</b> ${px[0].slice(0,5)}, ${px[1].length} ${px[1].length===1?'vaca':'animais'}. ${px[1].length>Math.max(0,v)?`Vai precisar sair ${px[1].length-Math.max(0,v)}.`:'Cabem nas vagas.'}</div>`:''}</div>
- <p class="note" style="margin:12px 0 4px">Se precisar de vaga, sai nesta ordem (mais tempo de parida primeiro):</p>`+o.map((c,i)=>(i===5?'<div id="ppMais" hidden>':'')+TR(c.v,c.tot==null?`<b>${semT(c)}</b>`:`<b>${fmt(c.tot,1)} L</b>`,`${c.de!=null?tDel(c):'DEL perto de '+delPP(c)} ›`,c.tot==null?`${temT(c,', ')}. Sem o leite do dia, não dá para indicar o lote.`:`${c.pa===1?'Vai para as ':'Cabe no '}${vai(c)}${c.de==null?` · parto previsto era ${C.prev_parto[c.v].slice(0,5)}`:''}`)).join('')+(o.length>5?`</div><button type="button" class="mais" id="ppBt">Ver mais ${o.length-5}</button>`:'');
- const bt=document.getElementById('ppBt');if(bt)bt.onclick=()=>{const m=document.getElementById('ppMais');m.hidden=!m.hidden;bt.textContent=m.hidden?`Ver mais ${o.length-5}`:'Ver menos'};
+ // previsão da corrente (Danilo, 30/12/2026): quem sai do pós-parto, em que lote entra e quem abre a vaga lá. Conta como os lotes vão estar no dia dos próximos partos, já sem as que secam até lá
+ const sair=px?Math.max(0,px[1].length-Math.max(0,v)):0, dP=px?DT(px[0]):REF, kd=c=>c.parto?Math.round((DT(c.parto)-dP)/864e5):999, nm=l=>l.replace('Lote ','L'), em=l=>l==='Primíparas'?'nas Primíparas':'no '+nm(l), para=l=>l==='Primíparas'?'para as Primíparas':'para o '+nm(l), hi3=D.lot['Lote 3'].hi, lo1=D.lot['Lote 1'].lo, lo2=D.lot['Lote 2'].lo;
+ const plano=feitas=>{const L={},mexeu=new Set(),rec=new Set(C.recuperar||[]),secam=[];[...D.vac,...SR].forEach(c=>{if(c.secou)return;if(c.l!=='Pós-parto'&&kd(c)<55){secam.push(c.v);return}L[c.v]=c.l});
+  const cnt=l=>Object.values(L).filter(x=>x===l).length, vaga=l=>cnt(l)<limLote(l), pend=D.sug.map(s=>[...s]).filter(s=>L[s[0]]), vai3=c=>kd(c)<=75||(kd(c)<=90&&c.tot<=hi3), livre=c=>!mexeu.has(c.v)&&!rec.has(c.v), no=l=>D.vac.filter(c=>L[c.v]===l&&livre(c)), poe=(w,l)=>{L[w]=l;mexeu.add(w)};
+  if(feitas){pend.filter(s=>s[1]!=='Lote 3').forEach(s=>poe(s[0],s[1]));[...no('Lote 1'),...no('Lote 2')].filter(vai3).sort((a,b)=>kd(a)-kd(b)).forEach(c=>{if(vaga('Lote 3'))poe(c.v,'Lote 3')});pend.filter(s=>s[1]==='Lote 3'&&!mexeu.has(s[0])).forEach(s=>{if(vaga('Lote 3'))poe(s[0],s[1])});pend.length=0}
+  // abre uma vaga no lote l: perto do parto, troca sugerida, reserva e por fim a regra de saída do lote. Devolve os passos, ou null
+  const abre=(l,n)=>{if(n>3||l==='Lote 3')return null;const tenta=(c,to,pq)=>{const g=vaga(to)?[]:null;if(g){const de=L[c.v];poe(c.v,to);return [{v:c.v,de,to,pq}]}return null};let r;
+   if(l!=='Primíparas')for(const c of no(l).filter(vai3).sort((a,b)=>kd(a)-kd(b)))if(r=tenta(c,'Lote 3','perto do parto'))return r;
+   for(const s of pend){const c=byV[s[0]];if(L[s[0]]===l&&livre(c)&&(r=tenta(c,s[1],'troca sugerida')))return r}
+   if(l==='Lote 2'&&vaga('Lote 1')){const a=no(l).filter(c=>!CF.has(c.v)&&kd(c)-90>21&&conta(c)>=lo1);if(a.length){const m=Math.max(...a.map(conta)),c=a.filter(x=>m-conta(x)<=1).sort((x,y)=>(x.de??999)-(y.de??999))[0];return tenta(c,'Lote 1','reserva')}}
+   for(const s of pend){const c=byV[s[0]];if(L[s[0]]===l&&livre(c)&&!vaga(s[1])){const q=abre(s[1],n+1);if(q&&(r=tenta(c,s[1],'troca sugerida')))return [...r,...q]}}
+   const a=no(l);if(!a.length)return null;const m=Math.min(...a.map(conta)),c=a.filter(x=>conta(x)-m<=1).sort((x,y)=>(y.de??0)-(x.de??0))[0],to=l==='Lote 1'?'Lote 2':l==='Lote 2'?'Lote 3':c.tot>=lo1?'Lote 1':c.tot<lo2?'Lote 3':'Lote 2';
+   if(vaga(to))return tenta(c,to,'dá menos leite');const q=abre(to,n+1);return q&&(r=tenta(c,to,'dá menos leite'))?[...r,...q]:null};
+  const linhas={};filaPP().filter(c=>c.tot!=null).slice(0,Math.max(sair,1)).forEach(c=>{let to=c.pa===1?'Primíparas':c.tot>=lo1?'Lote 1':c.tot<lo2?'Lote 3':'Lote 2';if(to==='Lote 1'&&!vaga(to)&&c.tot<=D.lot['Lote 2'].hi)to='Lote 2';
+   const p=vaga(to)?[]:abre(to,0);if(p===null){const x=cnt(to)+1;linhas[c.v]={to,p:[],passa:x,ok:x<=(C.max||{})[to]}}else linhas[c.v]={to,p};poe(c.v,to)});
+  return {linhas,secam,fim:D.L.map(l=>[l,cnt(l),limLote(l)])}};
+ let feitas=false;const desenhaPP=()=>{const {linhas,secam}=plano(feitas),cab=Math.max(sair,5),aberto=(document.getElementById('ppMais')||{hidden:true}).hidden===false;
+ document.getElementById('pp').innerHTML=`<div class="espera"><b>${v>0?`Tem ${v} ${v===1?'vaga':'vagas'} (${n} de ${m}).${sair?'':' Ninguém precisa sair.'}`:`Cheio (${n} de ${m}). Só sai quando chegar vaca parida.`}</b>${px?`<div class="fl"><b>Próximos partos previstos:</b> ${px[0].slice(0,5)}, ${px[1].length} ${px[1].length===1?'vaca':'animais'}. ${sair?`Vai precisar sair ${sair}.`:'Cabem nas vagas.'}</div>`:''}</div>
+ <div class="feitas"><span>As trocas sugeridas já foram feitas?</span><button type="button" data-f="0" aria-pressed="${!feitas}">Ainda não</button><button type="button" data-f="1" aria-pressed="${feitas}">Já fizemos</button></div>
+ <p class="note" style="margin:12px 0 4px">Sai nesta ordem, da que tem mais tempo de parida.${px?` Previsão para ${px[0].slice(0,5)}${secam.length?`, contando que ${secam.length} vacas já secaram até lá`:''}.`:''}</p>`+o.map((c,i)=>{const x=linhas[c.v];return (i===cab?'<div id="ppMais" hidden>':'')+TR(c.v,c.tot==null?`<b>${semT(c)}</b>`:`<b>${fmt(c.tot,1)} L</b>`,`${c.de!=null?tDel(c):'DEL perto de '+delPP(c)} ›`,c.tot==null?`${temT(c,', ')}. Sem o leite do dia, não dá para indicar o lote.`:x?`<b>${i+1}ª a sair:</b> entra ${em(x.to)}. ${x.passa?(x.ok?`Ninguém para abrir vaga: o lote fica com ${x.passa}.`:'Sem vaga: decidir na hora.'):x.p.length?'Para abrir a vaga:'+x.p.map(s=>`<span class="ps"><b>${s.v}</b> sai ${s.de==='Primíparas'?'das Primíparas':'do '+nm(s.de)} ${para(s.to)} <i>${s.pq}</i></span>`).join(''):'Tem vaga.'}`:`${c.pa===1?'Vai para as ':'Cabe no '}${vai(c)}`)}).join('')+(o.length>cab?`</div><button type="button" class="mais" id="ppBt">Ver mais ${o.length-cab}</button>`:'');
+ const bt=document.getElementById('ppBt'),ab=()=>{const k=document.getElementById('ppMais');k.hidden=!k.hidden;bt.textContent=k.hidden?`Ver mais ${o.length-cab}`:'Ver menos'};if(bt){bt.onclick=ab;if(aberto)ab()}
+ document.querySelectorAll('#pp .feitas button').forEach(b=>b.onclick=()=>{feitas=b.dataset.f==='1';desenhaPP()})};
+ desenhaPP();
+ {const b=[...document.querySelectorAll('#sugTabs button')].find(x=>/pós-parto/.test(x.textContent));if(b)b.querySelector('b').textContent=sair}
  document.getElementById('pp').onclick=e=>{const b=e.target.closest('.tr');if(b)openCow(b.dataset.v)}}
 else{const g={};D.vac.filter(c=>c.l==='Pós-parto').sort((a,b)=>b.tot-a.tot).forEach(c=>{(g[faixaDe(c.tot)]=g[faixaDe(c.tot)]||[]).push(c)});
 document.getElementById('pp').innerHTML='<div class="stack">'+Object.entries(g).map(([k,a])=>`<div><div style="font-weight:700;margin-bottom:4px">Cabe na faixa de: ${k}</div><div class="tags">${a.map(c=>`<button class="tag" data-v="${c.v}" title="${fmt(c.tot,1)} L · ${c.de??'-'} DEL">${c.v}</button>`).join('')}</div><div class="note" style="margin-top:3px">${a.map(c=>`${c.v}: ${fmt(c.tot,1)} L, ${c.de??'-'} DEL`).join(' · ')}</div></div>`).join('')+'</div>';}
