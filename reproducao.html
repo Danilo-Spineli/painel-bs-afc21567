@@ -211,7 +211,8 @@ details.read .body p{margin:0}
 .gst{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:-2px;font-size:.95rem;color:var(--muted)}
 .gst b{color:var(--fg);font-weight:700}
 .pill.CONF{background:#8a5a00;color:#fff}
-.irf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--accent);color:var(--surface);border-radius:10px;padding:14px 16px;font-weight:700;text-decoration:none}.irf span{font-weight:400;font-size:.92rem}
+#res:empty{display:none}#ficha{gap:9px;padding:12px 14px}#ficha .facts{gap:7px}#ficha .fact{padding:6px 10px}#ficha .fact b{line-height:1.25}#ficha .fact i{margin-top:0}
+.irf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--accent);color:var(--surface);border-radius:10px;padding:11px 14px;font-weight:700;text-decoration:none}.irf span{font-weight:400;font-size:.92rem}
 #prev{font-size:.88rem}
 #prev+*{}
 .panel:has(#prev){padding-inline:10px}
@@ -292,17 +293,25 @@ Promise.all([fx('reproducao.json'),fx('dados.json').catch(()=>null)]).then(([R,D
   const g=byG[v], c=byC[v], s=R.secar.find(x=>x.v===v), el=$('ficha');
   if(!g&&!c){el.innerHTML=`<p class="lead">Brinco ${v} não aparece no Prodap de ${R.data} nem no último controle.</p>`;return}
   // ficha voltada para a gestação também para quem não está prenhe (Danilo, 30/12/2026). R.sit vem do Acompanhamento de Rebanho do Prodap. Se confirmar: parto = inseminação + 275 dias, secagem = parto - 55, como no Prodap
-  const curta=s=>s.replace(/\/20(\d\d)$/,'/$1'), x=!g&&R.sit&&R.sit.v[v], mais=(s,n)=>{const d=toD(s);d.setDate(d.getDate()+n);return d.toLocaleDateString('pt-BR')}, leite=c?`<div class="box"><small>Leite no controle de ${D.cfg.at}</small><span>${c.l} · ${c.tot!=null?c.tot.toLocaleString('pt-BR',{minimumFractionDigits:2})+' L/dia':'sem os 3 turnos'}${c.de!=null?' · DEL '+c.de:''}</span></div>`:'', ir=c?`<a class="irf" href="./#vaca-${v}">Ver ficha completa <span>leite, ranking e gráficos ›</span></a>`:'';
+  const curta=s=>s.replace(/\/20(\d\d)$/,'/$1'), x=!g&&R.sit&&R.sit.v[v], mais=(s,n)=>{const d=toD(s);d.setDate(d.getDate()+n);return d.toLocaleDateString('pt-BR')};
+  // tudo em quadros pequenos para caber na tela sem rolar (Danilo, 30/12/2026)
+  const F=(s,b,i,w)=>`<div class="fact${w?' wide':''}"><small>${s}</small><b>${b}</b><i>${i||''}</i></div>`, pl=n=>`${n} dose${n>1?'s':''}`, np=n=>`${n??'-'} parto${n===1?'':'s'}`;
+  const leite=w=>c?F(`Leite em ${D.cfg.at}`,c.tot!=null?c.tot.toLocaleString('pt-BR',{minimumFractionDigits:2})+' L':'Sem os 3 turnos',`${c.l}${c.de!=null?' · DEL '+c.de:''}`,w):'';
+  const pari=u=>F('Último parto',u,`há ${-dias(u)} dias`);
   try{history.replaceState(null,'','#vaca-'+v)}catch(e){}
-  if(x){const F=(s,b,i)=>`<div class="fact"><small>${s}</small><b>${b}</b><i>${i||''}</i></div>`, pl=n=>`${n} dose${n>1?'s':''}`, hj=-dias(x.ult);
-   el.innerHTML=`<h3 class="num">${v}</h3><div class="gst"><span class="pill${x.conf?' CONF':''}">${x.conf?'A CONFIRMAR':x.ins?'VAZIA':'NÃO INSEMINADA'}</span>${x.conf?`<span>touro <b>${x.touro}</b></span>`:''}</div>
-   <div class="facts">${x.conf?F('Inseminação',x.ins,`há ${-dias(x.ins)} dias · ${pl(x.doses)}`)+F('Se confirmar',`Pare ${curta(mais(x.ins,275))}`,`seca em ${curta(mais(x.ins,220))}`):x.ins?F('Última inseminação',x.ins,`${x.perdeu?`perdeu a cria em ${x.perdeu.slice(0,5)}`:'não pegou'} · ${pl(x.doses)}`)+F('Próximo parto','Sem previsão','precisa inseminar de novo'):F('Inseminação','Nenhuma','depois do último parto')+F('Próximo parto','Sem previsão','')}${F('Parida há',`${hj} dias`,`último parto ${x.ult}`)}${F('Partos',c&&c.pa?`${c.pa} parto${c.pa>1?'s':''}`:'-',c&&c.raca&&c.raca!=='-'?`raça ${c.raca}`:'')}</div>${leite}${ir}<p class="note" style="margin:0">Reprodução: Prodap de ${R.sit.data}.</p>`;return}
-  let h=`<h3 class="num">${v}</h3><div class="gst">${g?`<span class="pill ACIMA">GESTANTE</span><span>touro <b>${g.touro}</b></span>`:`<span class="pill">NÃO CONSTA COMO GESTANTE</span>`}</div>`;
-  if(D&&!c&&g&&g.cat!=='novilha')h+=`<p class="note" style="margin:0">Não aparece no controle de ${D.cfg.at}: não estava sendo ordenhada.</p>`;
-  if(g)h+=`<div class="facts"><div class="fact"><small>Parto previsto</small><b>${g.parto}</b><i>${dias(g.parto)<0&&D?(byC[v]?`data passou · ordenhada em ${D.cfg.at}`:`<span class="passou">${-dias(g.parto)} dias de atraso · sem medida em ${D.cfg.at}</span>`):quando(g.parto)}</i></div><div class="fact"><small>Inseminação</small><b>${g.ins}</b><i>${g.doses} dose${g.doses>1?'s':''}</i></div><div class="fact"><small>Situação</small><b>${st(g)}</b><i>${D&&g.cat!=='novilha'?(byC[v]?(secou(v)?`secou depois do controle de ${D.cfg.at} (Prodap de ${pr})`:`ordenhada em ${D.cfg.at}`):`não ordenhada em ${D.cfg.at}`):''}${g.ult?` · último parto ${g.ult}`:''}</i></div><div class="fact"><small>Partos · IEP</small><b>${g.partos??'-'} parto${g.partos===1?'':'s'}</b><i>${g.iep?'IEP '+g.iep+' dias':'sem IEP'}</i></div></div><p class="note" style="margin:0">Raça: ${g.raca}</p>`;
-  if(s)h+=`<div class="box"><small>Secagem</small><b>${s.sec}</b><span>${D&&!byC[v]?`já secou (não ordenhada em ${D.cfg.at})`:quando(s.sec)}</span></div>`;
-  if(!g)h+=`<p class="note">${c&&c.rep?c.rep[0].toUpperCase()+c.rep.slice(1):`Não está na folha de gestantes do Prodap de ${R.data}`}.</p>`;
-  el.innerHTML=h+leite+ir;
+  let pill,q,raca;
+  if(g){const nov=g.cat==='novilha', d=dias(g.parto);raca=g.raca;
+   pill=`<span class="pill ACIMA">GESTANTE</span><span>touro <b>${g.touro}</b> · ${st(g)}</span>`;
+   q=F('Parto previsto',g.parto,d<0&&D?(c?`data passou · ordenhada em ${D.cfg.at}`:`<span class="passou">${-d} dias de atraso</span>`):quando(g.parto))
+    +(nov?'':emLeite(v)?F('Secagem',s?s.sec:mais(g.parto,-55),quando(s?s.sec:mais(g.parto,-55))):F('Secagem','Já secou',D?(c?`Prodap de ${pr}`:`não ordenhada em ${D.cfg.at}`):''))
+    +F('Inseminação',g.ins,pl(g.doses))+(g.ult?pari(g.ult):'')+(nov?'':F('Partos',np(g.partos),g.iep?`IEP ${g.iep} dias`:'sem IEP')+leite())}
+  else if(x){raca=c&&c.raca;
+   pill=`<span class="pill${x.conf?' CONF':''}">${x.conf?'A CONFIRMAR':x.ins?'VAZIA':'NÃO INSEMINADA'}</span>${x.conf?`<span>touro <b>${x.touro}</b></span>`:''}`;
+   q=(x.conf?F('Inseminação',x.ins,`há ${-dias(x.ins)} dias · ${pl(x.doses)}`)+F('Se confirmar',`Pare ${curta(mais(x.ins,275))}`,`seca em ${curta(mais(x.ins,220))}`)
+     :x.ins?F('Última inseminação',x.ins,`${x.perdeu?`perdeu a cria em ${x.perdeu.slice(0,5)}`:'não pegou'} · ${pl(x.doses)}`)+F('Próximo parto','Sem previsão','inseminar de novo')
+     :F('Inseminação','Nenhuma','depois do último parto')+F('Próximo parto','Sem previsão',''))+pari(x.ult)+F('Partos',np(c&&c.pa),'')+leite(1)}
+  else{raca=c&&c.raca;pill='<span class="pill">NÃO CONSTA COMO GESTANTE</span>';q=leite(1)}
+  el.innerHTML=`<h3 class="num">${v}</h3><div class="gst">${pill}</div><div class="facts">${q}</div>${raca&&raca!=='-'?`<p class="note" style="margin:0">Raça: ${raca}</p>`:''}${c?`<a class="irf" href="./#vaca-${v}">Ver ficha completa <span>leite, ranking e gráficos ›</span></a>`:''}`;
  }
  const ALL=[...new Set([...G.map(g=>g.v),...Object.keys(byC)])];
  function pick(v){$('q').value=v;$('res').innerHTML='';ficha(v)}
