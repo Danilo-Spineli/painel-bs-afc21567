@@ -314,7 +314,7 @@ const qs=new URLSearchParams(location.search), escolhido=(qs.get('c')||'').repla
 let OFF=false;
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
 // Atualiza sozinho: ao abrir ou voltar para o app, vê se há versão nova; baixa tudo antes de recarregar, para internet lenta não devolver a tela velha. VERSAO = mesmo número do painel-vN do sw.js
-const VERSAO=78;
+const VERSAO=79;
 try{navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='versao?'&&e.ports[0])e.ports[0].postMessage(VERSAO)});navigator.serviceWorker.startMessages()}catch(e){}
 (()=>{let indo=false,ult=0;
  const ver=async()=>{if(indo||document.hidden||Date.now()-ult<20000)return;indo=true;ult=Date.now();
@@ -392,7 +392,7 @@ function scatter(el,hl){
 const n=D.vac.length, mu=D.tot/n;
 document.getElementById('kpis').innerHTML=[
  [fmt(D.tot)+' L','Produção do dia',PRI?'primeiro controle':`${C.ant}: ${fmt(C.tot_ant)} L`],
- [n,'Vacas medidas','todas com 3 ordenhas'],
+ [n,'Vacas medidas',DESDE==null?'todas com 3 ordenhas':`em ${C.at}<br><b style="display:inline;font:inherit;font-weight:700;color:var(--fg)">hoje tirando leite: ${D.vac.filter(c=>!c.secou).length+(D.sem_reg||[]).filter(c=>!c.secou).length}</b>`],
  [fmt(mu)+' L','Média por vaca',PRI?'primeiro controle':`${C.ant}: ${fmt(C.media_ant)} L`],
  [(()=>{const a=D.vac.filter(c=>c.de!=null);return fmt(a.reduce((s,c)=>s+c.de,0)/a.length,0)})()+' d','DEL médio',`dias em lactação em ${C.at}`]
 ].map(([b,s,i])=>`<div class="kpi"><small>${s}</small><b>${b}</b><i>${i}</i></div>`).join('');
