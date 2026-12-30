@@ -29,6 +29,8 @@ Site estático (GitHub Pages) instalado como app no celular.
   - `cfg.max` e `cfg.max_chuva` = limites por lote. `cfg.recuperar` = vacas com queda brusca que ficam no lote (saem da fila); revisar a cada controle. A fila "quem sai" é calculada na tela.
   - Pós-parto (Danilo, 29/12/2026): ninguém sai só por sair; só quando chega vaca parida e não há vaga, a de DEL mais alto primeiro. `cfg.prev_parto` = data prevista do parto no Prodap, usada só para quem está sem DEL na folha (a tela diz "DEL perto de"); refazer a cada controle e tirar quem ganhar DEL certo.
   - Reserva para subir (Danilo, 29/12/2026): até 2 vacas por lote, logo abaixo das sugeridas, calculadas na tela, para mastite (a vaca vai para o L3) ou outro imprevisto.
+  - **Leite: só das folhas ou planilhas da fazenda** (Danilo, 30/12/2026). Nunca copiar o leite do Prodap.
+  - "Acompanhamento de Rebanho" do Prodap (30/12/2026): data do último parto (dá o DEL na data do controle), nº de partos, "a secar" (secagem = parto - 55 dias) e situação. `vac[].rep` = texto da situação de quem não está prenhe ("inseminada em 02/12, falta confirmar" "pariu em 24/10" ou "vazia no Prodap de 30/12"); refazer a cada relatório. 755: o Prodap zerou o DEL em 08/12 (perdeu a cria), mas aqui segue a contagem antiga, porque não secou.
   - `cfg.conferir` = vacas fora das sugestões, reservas e trocas até o veterinário confirmar. Limpar quando ele responder.
   - Número de partos: o "Controle Leiteiro" do Prodap (Drive, `01_Prodap_Veterinario/Controle_Lactacao`) traz "Nº Lac." de todas em leite. Brincos seguem a ordem de nascimento (760 a 799 = 1ª cria em dez/2026), mas estimativa por brinco não entra como registro sem o Danilo confirmar.
   - `so_atual` fica `[]`. Escreva o histórico em `hist`.

@@ -307,7 +307,7 @@ const qs=new URLSearchParams(location.search), escolhido=(qs.get('c')||'').repla
 let OFF=false;
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
 // Atualiza sozinho: ao abrir ou voltar para o app, vê se há versão nova; baixa tudo antes de recarregar, para internet lenta não devolver a tela velha. VERSAO = mesmo número do painel-vN do sw.js
-const VERSAO=67;
+const VERSAO=68;
 try{navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='versao?'&&e.ports[0])e.ports[0].postMessage(VERSAO)});navigator.serviceWorker.startMessages()}catch(e){}
 (()=>{let indo=false,ult=0;
  const ver=async()=>{if(indo||document.hidden||Date.now()-ult<20000)return;indo=true;ult=Date.now();
@@ -431,7 +431,7 @@ let rkSel=0; // ranking que as setas seguem: 0 lote, 1 fazenda
 function pick(v){selV=v;q.value=v;res.innerHTML='';drawCow(v);drawGrid()}
 function noLote(l){return (l==="Primíparas"?"nas ":"no ")+l}
 function racaTxt(c){if(!c.raca||c.raca==='-')return 'raça não informada no Prodap';return c.raca_ok?c.raca:`${c.raca} (composição incompleta no Prodap)`}
-function reproTxt(c){return c.parto?`prenhe, parto previsto ${c.parto}`:`não consta como gestante ${RP()}`}
+function reproTxt(c){return c.parto?`prenhe, parto previsto ${c.parto}`:c.rep||`não consta como gestante ${RP()}`}
 function timeline(el,v){
  const ser=(D.series[v]||[]); if(!ser.length){el.innerHTML='';return}
  const W=520,H=240,ml=44,mr=16,mt=30,mb=46,pad=70,ymax=Math.max(70,...ser.map(p=>Math.max(p[1],p[4]||0)));
@@ -468,7 +468,7 @@ function drawCow(v){
   <div class="fact"><small>Noite</small><b>${fmt(c.n)}</b></div>
  </div>`;
  const sec=c.sec&&c.sec!=='-'?c.sec:null;
- const ciclo=c.secou?`<b>Já secou</b>${c.parto?`<b>Pare ${c.parto}</b>`:''}<i>depois de ${C.at} (${c.secou_conf?'confirmado em '+c.secou_conf:'Prodap '+C.repro})</i>`:sec&&c.parto?`<b>Seca ${sec}</b><b>Pare ${c.parto}</b>`:c.parto?`<b>Pare ${c.parto}</b><i>sem secagem prevista</i>`:sec?`<b>Seca ${sec}</b><i>não consta como gestante ${RP()}</i>`:`<b>Sem previsão</b><i>não consta como gestante ${RP()}</i>`;
+ const ciclo=c.secou?`<b>Já secou</b>${c.parto?`<b>Pare ${c.parto}</b>`:''}<i>depois de ${C.at} (${c.secou_conf?'confirmado em '+c.secou_conf:'Prodap '+C.repro})</i>`:sec&&c.parto?`<b>Seca ${sec}</b><b>Pare ${c.parto}</b>`:c.parto?`<b>Pare ${c.parto}</b><i>sem secagem prevista</i>`:sec?`<b>Seca ${sec}</b><i>não consta como gestante ${RP()}</i>`:`<b>Sem previsão</b><i>${c.rep||`não consta como gestante ${RP()}`}</i>`;
  el.innerHTML+=`<div class="facts">
   <div class="fact"><small>Lactação</small><b>${c.de==null?'DEL não informado':c.de+' dias'}</b><i>${c.pa?c.pa+(c.pa>1?' partos':' parto'):'pa' in (D.vac.find(x=>'pa' in x)||{})?'nº de partos sem registro':''}</i></div>
   <div class="fact"><small>Secagem e parto</small>${ciclo}</div>
