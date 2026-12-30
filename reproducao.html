@@ -285,7 +285,7 @@ Promise.all([fx('reproducao.json'),fx('dados.json').catch(()=>null)]).then(([R,D
  if(atras.length){$('atencao').hidden=false;$('latenc').innerHTML=`<div><b class="l">Parto previsto já passou e não pariu (sem medida no controle de ${D.cfg.at})</b><div>${atras.map(g=>`<button class="chipv" data-v="${g.v}">${g.v}<small>previsto ${g.parto.slice(0,5)} · ${-dias(g.parto)} dias de atraso</small></button>`).join('')}</div></div>`}
  const vz=D?D.vac.filter(c=>!byG[c.v]):[];
  $('vznote').textContent=D?`${vz.length} vacas medidas no controle de ${D.cfg.at} não constam como gestantes no Prodap de ${R.data}. Isso não confirma que estejam vazias: pode ser só diferença de data entre as duas fontes.`:'Sem controle carregado para cruzar.';
- $('lvaz').innerHTML=(D?D.L:[]).map(l=>{const a=vz.filter(c=>c.l===l).sort((x,y)=>(y.de||0)-(x.de||0));return a.length?`<div><b class="l">${l} · ${a.length}</b><div>${a.map(c=>`<button class="chipv" data-v="${c.v}">${c.v}<small>DEL ${c.de??'-'}</small></button>`).join('')}</div></div>`:''}).join('');
+ $('lvaz').innerHTML=(D?D.L:[]).map(l=>{const a=vz.filter(c=>c.l===l).sort((x,y)=>(y.de||0)-(x.de||0));return a.length?`<div><b class="l">${l} · ${a.length}</b><div>${a.map(c=>`<button class="chipv" data-v="${c.v}">${c.v}<small>${c.de==null?'DEL -':secou(c.v)||c.secou?'DEL '+c.de:'DEL hoje '+(c.de+Math.max(0,Math.round((new Date().setHours(0,0,0,0)-new Date(D.cfg.data_iso+'T00:00:00'))/864e5)))}</small></button>`).join('')}</div></div>`:''}).join('');
  function ficha(v){
   const g=byG[v], c=byC[v], s=R.secar.find(x=>x.v===v), el=$('ficha');
   if(!g&&!c){el.innerHTML=`<p class="lead">Brinco ${v} não aparece no Prodap de ${R.data} nem no último controle.</p>`;return}

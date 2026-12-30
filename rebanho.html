@@ -356,7 +356,7 @@ Promise.all([fx('minhas.json'),fx('linhagem.json').catch(()=>({})),fx('dados.jso
  const topo=(v,n,d)=>`<div class="a1"><span class="br">${v}</span><span class="note">${F[v]&&F[v][2]?`<b class="nv">${F[v][2]}</b> `:''}${n}</span>${d?`<span class="lt">${d}</span>`:''}</div>`;
  // aba Animais
  const animal=v=>{const c=C[v],g=G[v],k=grupo(v);
-  if(k==='leite')return caixa(v,topo(v,`${c.l} · ${c.de!=null?'DEL '+c.de:'sem DEL'}`,c.tot!=null?n2(c.tot)+' <small>L</small>':'<small>sem registro</small>')+prenhe(v)+parto(v)+obs(v)+fam(v));
+  if(k==='leite')return caixa(v,topo(v,`${c.l} · ${c.de!=null?'DEL hoje '+(c.de+Math.max(0,Math.round((new Date().setHours(0,0,0,0)-new Date(D.cfg.data_iso+'T00:00:00'))/864e5))):'sem DEL'}`,c.tot!=null?n2(c.tot)+' <small>L</small>':'<small>sem registro</small>')+prenhe(v)+parto(v)+obs(v)+fam(v));
   if(k==='seca')return caixa(v,topo(v,'seca')+(g?`<p><i>Prenhe</i> ${g.touro} · <i>parto</i> ${curta(g.parto)} · ${quando(g.parto)}</p>`:'<p><i>Sem prenhez no Prodap</i></p>')+parto(v)+obs(v)+linha(v)+fam(v));
   if(k==='novilha')return caixa(v,topo(v,'novilha')+(g?`<p><i>Prenhe</i> ${g.touro} · <i>parto</i> ${curta(g.parto)} · ${quando(g.parto)}</p>`:'')+obs(v)+fam(v));
   return caixa(v,topo(v,NA[v]?idade(v):'idade a confirmar')+(NA[v]?`<p><i>Nasceu em</i> ${curta(NA[v])}</p>`:'')+obs(v)+fam(v))};
