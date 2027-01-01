@@ -206,6 +206,14 @@ details.read .body p{margin:0}
 #atencao h2{font-size:1.1rem}
 .touro{display:grid;grid-template-columns:90px 1fr;gap:8px;align-items:center;font-size:.95rem}
 .touro .bar{background:var(--accent)}
+button.touro{grid-template-columns:90px 1fr 18px;width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--fg);font-family:inherit;text-align:left;cursor:pointer}
+.touro .seta{color:var(--muted);font-size:.8rem}
+.tdet{padding:10px 0 14px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.tdet .rs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;text-align:center}
+.tdet .rs div{background:var(--neutral-bg);border-radius:8px;padding:6px 2px;font-size:.85rem;color:var(--muted)}
+.tdet .rs b{display:block;font:700 1.25rem var(--display);color:var(--fg)}
+.tdet .vs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.tdet .chipv{margin:0;min-width:0}
+.tmais{width:100%;margin-top:8px;padding:10px;border:0;border-radius:10px;background:var(--neutral-bg);color:var(--accent);font:700 1rem var(--body);cursor:pointer}
 .ficha{display:grid;gap:10px}
 .ficha .num{font:700 2.6rem/1 var(--display);margin:0}
 .gst{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:-2px;font-size:.95rem;color:var(--muted)}
@@ -233,7 +241,7 @@ details.read .body p{margin:0}
 <section id="resumo">
  <div class="kpis" id="kpis"></div>
  <div class="panel"><h2>Previsão por mês</h2><p class="note">Partos previstos, secagens previstas e quantas vacas devem estar em lactação, segundo o Prodap.</p><div class="tbl" style="margin-top:8px"><table id="prev"></table></div></div>
- <div class="panel"><h2>Gestantes por touro</h2><div class="bars" id="touros" style="margin-top:8px"></div></div>
+ <div class="panel"><h2>Gestantes por touro</h2><p class="note" style="margin:4px 0 0">Toque no touro para ver as vacas dele.</p><div class="bars" id="touros" style="margin-top:8px"></div></div>
  <div class="panel" id="atencao" hidden><h2>Atenção</h2><div class="kv" id="latenc" style="margin-top:6px"></div></div>
 </section>
 <section id="partos" hidden><p class="note">Do parto mais próximo para o mais distante. Tracejado = novilha. Fundo cinza = vaca seca. Toque no brinco para ver a ficha.</p><div id="lpartos" style="display:grid;gap:12px"></div></section>
@@ -275,11 +283,17 @@ Promise.all([fx('reproducao.json'),fx('dados.json').catch(()=>null)]).then(([R,D
  const A=R.anterior,an=(v,x)=>A&&v!=null?(x?`<details class="ant"><summary>anterior (${A.data.slice(0,5)}): ${v}</summary><div>${x}</div></details>`:`<span class="ant">anterior (${A.data.slice(0,5)}): ${v}</span>`):'';
  $('kpis').innerHTML=[[r.total,'Gestantes',`${lc} em lactação · ${sc} secas · ${r.novilhas} novilhas${D?` (lactação/seca: ${prNovo?`controle de ${D.cfg.at}, Prodap de ${pr} e caderno de secagem`:`controle de ${D.cfg.at}`})`:''}`,A&&A.total,A&&A.lactacao!=null?`${A.lactacao} em lactação · ${A.secas} secas · ${A.novilhas} novilhas (pelo Prodap)`:''],[r.is_geral.toLocaleString('pt-BR'),'Índice de serviço',`matrizes ${r.is_matrizes.toLocaleString('pt-BR')} · novilhas ${r.is_novilhas.toLocaleString('pt-BR')}`,A&&A.is_geral.toLocaleString('pt-BR')],[r.iep_medio+' d','IEP médio','intervalo entre partos',A&&A.iep_medio+' d'],[r.partos_medio.toLocaleString('pt-BR'),'Partos por vaca','média, sem novilhas',A&&A.partos_medio.toLocaleString('pt-BR')]].map(([b,s,i,p,x])=>`<div class="kpi"><small>${s}</small><b>${b}</b><i>${i}</i>${an(p,x)}</div>`).join('');
  $('prev').innerHTML='<tr><th>Mês</th><th>Partos<br>novilhas</th><th>Partos<br>vacas</th><th>Partos<br>total</th><th>Seca­gens</th><th>Em<br>lactação</th></tr>'+R.previsao.map(p=>`<tr><td>${p[0].replace(/\/20(\d\d)$/,'/$1')}</td><td>${p[1]}</td><td>${p[2]}</td><td><b>${p[3]}</b></td><td>${p[4]}</td><td>${p[5]}</td></tr>`).join('');
- const tm=Math.max(...Object.values(R.touros));
- $('touros').innerHTML=Object.entries(R.touros).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<div class="touro"><span>${t}</span><div style="padding-right:40px"><div class="bar" style="width:${n/tm*100}%"><span>${n}</span></div></div></div>`).join('');
  const ord=v=>!D||!!byC[v]; // aparece no controle = está sendo ordenhada
  const st=g=>g.cat==='novilha'?'novilha':!D?g.cat:(emLeite(g.v)?'lactação':'seca');
  const chip=g=>{const e=st(g);return `<button class="chipv${e==='novilha'?' nov':e==='seca'?' sec':''}" data-v="${g.v}">${g.v}<small>${g.parto.slice(0,5)} · ${e} · ${g.touro}</small></button>`};
+ // toque no touro abre o resumo e as vacas gestantes dele, do parto mais próximo ao mais distante (Danilo, 01/01/2027)
+ const tm=Math.max(...Object.values(R.touros));let tAb='',tTd=false;
+ const chipT=g=>{const e=st(g);return `<button class="chipv${e==='novilha'?' nov':e==='seca'?' sec':''}" data-v="${g.v}">${g.v}<small>${g.parto.slice(0,5)}<br>${e}</small></button>`};
+ const desT=()=>{$('touros').innerHTML=Object.entries(R.touros).sort((a,b)=>b[1]-a[1]).map(([t,n])=>{const ab=t===tAb;let d='';
+  if(ab){const l=G.filter(g=>g.touro===t).sort((a,b)=>toD(a.parto)-toD(b.parto)),q=e=>l.filter(g=>st(g)===e).length,fx=l.filter(g=>dias(g.parto)>=0)[0];
+   d=`<div class="tdet"><div class="rs"><div><b>${q('lactação')}</b>em lactação</div><div><b>${q('seca')}</b>${q('seca')===1?'seca':'secas'}</div><div><b>${q('novilha')}</b>${q('novilha')===1?'novilha':'novilhas'}</div></div>${fx?`<p class="note" style="margin:0">Próximo parto: <b>${fx.parto.slice(0,5)}</b>${l.filter(g=>g.parto===fx.parto).length>1?`, ${l.filter(g=>g.parto===fx.parto).length} animais`:`, ${fx.v}`}. Toque no brinco para ver a ficha.</p>`:''}<div class="vs">${(tTd?l:l.slice(0,9)).map(chipT).join('')}</div>${l.length>9?`<button type="button" class="tmais">${tTd?'Ver menos':`Ver mais ${l.length-9}`}</button>`:''}</div>`}
+  return `<button type="button" class="touro" data-t="${t}" aria-expanded="${ab}"><span>${t}</span><div style="padding-right:40px"><div class="bar" style="width:${n/tm*100}%"><span>${n}</span></div></div><span class="seta">${ab?'▲':'▼'}</span></button>${d}`}).join('')};
+ desT();$('touros').onclick=e=>{const b=e.target.closest('.touro,.tmais');if(!b)return;if(b.classList.contains('tmais'))tTd=!tTd;else{tAb=tAb===b.dataset.t?'':b.dataset.t;tTd=false}desT()};
  const gp={};[...G].sort((a,b)=>toD(a.parto)-toD(b.parto)).forEach(g=>{const d=toD(g.parto),k=d.getFullYear()*12+d.getMonth();(gp[k]=gp[k]||{d,a:[]}).a.push(g)});
  $('lpartos').innerHTML=Object.values(gp).map(({d,a})=>`<div class="panel mes"><h3>${MES[d.getMonth()]}/${d.getFullYear()}<span>${a.length} parto${a.length>1?'s':''} · ${a.filter(g=>g.cat==='novilha').length} novilha(s)</span></h3><div>${a.map(chip).join('')}</div></div>`).join('');
  $('tsec').innerHTML='<tr><th>Brinco</th><th>Secagem</th><th>Quando</th><th>Parto previsto</th></tr>'+[...R.secar].sort((a,b)=>toD(a.sec)-toD(b.sec)).map(s=>`<tr class="click" data-v="${s.v}"><td class="brinco">${s.v}</td><td>${s.sec}</td><td>${SQ[s.v]?`<b>secou em ${SQ[s.v].slice(0,5)}</b>`:D&&!byC[s.v]?`<b>já secou</b><br><span class="note">não ordenhada em ${D.cfg.at}</span>`:quando(s.sec)}</td><td>${s.parto}</td></tr>`).join('');

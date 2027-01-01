@@ -8,12 +8,13 @@ Formato **maior.média.menor** (versionamento semântico), só para controle int
 
 O número `painel-vN` do `sw.js` é outra coisa: é o contador da cópia guardada no celular (sobe a cada mudança que o celular precisa baixar).
 
-**Versão atual: 2.15.0** (01/01/2027)
+**Versão atual: 2.16.0** (01/01/2027)
 
 Ideia para depois: o rebanho (bezerras, novilhas e famílias) para a fazenda toda.
 
 ## 2.0 · Rebanho do Danilo (23/12)
 O app nasceu como controle de leite e foi juntando Reprodução (1.1), Lactotropin (1.4), avisos (1.3 e 1.13) e linhagem (1.10). Com o rebanho, que pela primeira vez traz bezerras, partos e famílias, deixa de ser só de leite.
+- 2.16.0 · Reprodução, Resumo: tocar no touro abre o resumo e as vacas gestantes dele, do parto mais próximo ao mais distante.
 - 2.15.0 · "Problema com carência" no lugar de "Deu mastite": vale para mastite ou qualquer remédio com carência. Botões de lote e de 1ª ou 2ª vaca desde o último controle; os passos mudam sozinhos.
 - 2.14.1 · "Trocas feitas" virou "Trocas sugeridas em 13/12", com a data do controle, para não confundir com a troca da mastite.
 - 2.14.0 · Logística: "Deu mastite: o que fazer" no lugar de "Reserva para subir", com passos numerados para vaca do Lote 1 ou do Lote 2; fila e marcação de trocas ficam em botões. Trocas feitas: todas (padrão), algumas ou nenhuma, e a que ficou de fora passa na frente das reservas; vale também na saída do pós-parto. 489, 559, 737 e 741 voltam para a fila.
