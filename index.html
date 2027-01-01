@@ -325,7 +325,7 @@ const qs=new URLSearchParams(location.search), escolhido=(qs.get('c')||'').repla
 let OFF=false;
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
 // Atualiza sozinho: ao abrir ou voltar para o app, vê se há versão nova; baixa tudo antes de recarregar, para internet lenta não devolver a tela velha. VERSAO = mesmo número do painel-vN do sw.js
-const VERSAO=84;
+const VERSAO=85;
 try{navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='versao?'&&e.ports[0])e.ports[0].postMessage(VERSAO)});navigator.serviceWorker.startMessages()}catch(e){}
 (()=>{let indo=false,ult=0;
  const ver=async()=>{if(indo||document.hidden||Date.now()-ult<20000)return;indo=true;ult=Date.now();
@@ -570,7 +570,7 @@ if(C.regra_sug>=3){
  // subir só se der para ficar mais de 21 dias (um controle) antes de chegar aos 90 do parto
  D.sug=D.sug.filter(([v,to])=>{const c=byV[v];return !fora.has(v)&&!(c&&c.parto&&to<c.l&&falta(c)-90<=21)&&!CF.has(v)});D.so_atual=D.so_atual.map(([a,v])=>[a,v.filter(z=>!fora.has(z))]).filter(x=>x[1].length);
 }
-if(C.regra_sug>=3)document.getElementById('sugRegra').innerHTML='<b>Litros e ranking:</b> são só do último controle.<br><b>Ordem:</b> usa a média dos controles desta lactação. O último pesa mais: vale 3, e a média de todos os anteriores vale 1.<br><b>Empate:</b> se a diferença for de até 1 litro, decide o DEL. Sobe antes a de DEL menor e desce antes a de DEL maior.<br><b>Quem sobe:</b> passou da faixa do lote dela e alcança a do lote de cima.<br><b>Quem desce:</b> ficou abaixo da faixa do lote dela e cabe no de baixo.<br><b>Nota:</b> cada vaca tem a sua na ficha, em Comparar.';
+if(C.regra_sug>=3)document.getElementById('sugRegra').innerHTML='<b>Litros e ranking:</b> são só do último controle.<br><b>Ordem:</b> usa a média dos controles desta lactação. O último pesa mais: vale 3, e a média de todos os anteriores vale 1.<br><b>Empate:</b> se a diferença for de até 1 litro, a marcada para descarte perde a vez. Se nenhuma ou as duas estiverem marcadas, decide o DEL. Sobe antes a de DEL menor e desce antes a de DEL maior.<br><b>Quem sobe:</b> passou da faixa do lote dela e alcança a do lote de cima.<br><b>Quem desce:</b> ficou abaixo da faixa do lote dela e cabe no de baixo.<br><b>Nota:</b> cada vaca tem a sua na ficha, em Comparar.';
 else if(C.regra_sug>=2)document.getElementById('sugRegra').innerHTML=`Em ${C.ant} e em ${C.at}:<br><b>Subir:</b> deu o mínimo do lote de destino ou mais.<br><b>Descer:</b> não passou do máximo do lote de destino.`;
 const TR=(v,meio,dir,sub)=>`<button class="tr" data-v="${v}"><span class="id">${v}</span><span>${meio}</span><span class="note">${dir}</span>${sub?`<span class="h">${sub}</span>`:''}</button>`;
 // nota 0 a 10 (uma casa): quantas de cada 10 vacas dão menos leite que ela, na conta 3:1. Na tela, litros são sempre os do último controle
@@ -592,7 +592,9 @@ const TROCA=D.vac.filter(c=>c.l==='Lote 3'&&!c.secou&&!CF.has(c.v)&&!BAIXAR.some
 const blocoL3=()=>`<div class="espera"><b>${V3>0?`O Lote 3 tem só ${V3} ${V3===1?'vaga':'vagas'}`:`O Lote 3 está cheio (${nLote('Lote 3')} de ${limLote('Lote 3')})`}.</b> Vão primeiro as que estão perto de secar. As da lista abaixo só descem se sobrar vaga.${F3.length?`<div class="fl"><b>Fila:</b> ${F3.map(x=>`${x.c.v} (${x.st.toLowerCase().replace(/l([23])/g,'L$1')})`).join(', ')}</div>`:''}${S3.length?`<div class="fl"><b>Conferir:</b> se ${S3.join(', ')} já secaram, abrem ${S3.length} vagas.</div>`:''}${PROX?`<div class="fl"><b>Próxima vaga:</b> ${diaMes(PROX.d)}, quando secar ${PROX.v.join(', ')}.</div>`:''}${F3.some(x=>/troca/.test(x.st))&&TROCA.length?`<div class="fl"><b>Para trocar por uns dias:</b> ${TROCA.join(', ')}. São as que dão mais leite lá e não estão perto de secar.</div>`:''}</div>`;
 const RKL=c=>{const p=a=>a.filter(x=>x.tot>c.tot).length+1;return `<b>${p(D.vac.filter(x=>x.l===c.l))}ª</b> no lote, <b>${p(D.vac)}ª</b> no geral`};
 // ordem das sugeridas: conta 3:1; até 1 L de diferença, sobe antes a de DEL menor e desce antes a de DEL maior
-const ordem=(vs,sobe)=>{let a=vs.map(v=>byV[v]);const o=[];while(a.length){const m=(sobe?Math.max:Math.min)(...a.map(conta)),b=a.filter(c=>Math.abs(conta(c)-m)<=1).sort((x,y)=>sobe?(x.de??999)-(y.de??999):(y.de??0)-(x.de??0))[0];o.push(b.v);a=a.filter(c=>c!==b)}return o};
+// na subida, empate (até 1 L): marcada para descarte perde a vez; só depois decide o DEL (Danilo, 01/01/2027)
+const DSC=new Set(C.descarte||[]), desc=c=>DSC.has(c.v)?1:0;
+const ordem=(vs,sobe)=>{let a=vs.map(v=>byV[v]);const o=[];while(a.length){const m=(sobe?Math.max:Math.min)(...a.map(conta)),b=a.filter(c=>Math.abs(conta(c)-m)<=1).sort((x,y)=>sobe?desc(x)-desc(y)||(x.de??999)-(y.de??999):(y.de??0)-(x.de??0))[0];o.push(b.v);a=a.filter(c=>c!==b)}return o};
 const GR=[];D.sug.forEach(([v,to])=>{const sobe=to<byV[v].l,n=(sobe?'Sobem para o ':'Descem para o ')+to;let g=GR.find(x=>x.n===n);if(!g)GR.push(g={n,v:[],lim:sobe?to:byV[v].l});g.v.push(v)});
 // grupo sem vaca fica escondido e vira uma linha embaixo dos botões; o do pós-parto aparece sempre (Danilo, 29/12/2026)
 const VAZIOS=[];if(NOTA&&C.max){const T=['Sobem para o Lote 1','Sobem para o Lote 2','Descem para o Lote 2','Descem para o Lote 3'];T.forEach(n=>{if(!GR.some(g=>g.n===n))VAZIOS.push(n)});GR.sort((a,b)=>T.indexOf(a.n)-T.indexOf(b.n));GR.push({n:'Saem do pós-parto',pp:1,v:[],q:Math.max(0,nLote('Pós-parto')-limLote('Pós-parto'))})}
@@ -619,7 +621,7 @@ const cliqueFeitas=e=>{const b=e.target.closest('.feitas button,.linhaF button')
 if(C.regra_sug>=3&&C.max){
  const sg=new Set(D.sug.map(s=>s[0])),rec=new Set([...(C.recuperar||[]),...CF]),dias=c=>c.parto?Math.round((DT(c.parto)-REF)/864e5):999;
  const res=(de,para)=>{let a=D.vac.filter(c=>c.l===de&&!c.secou&&!sg.has(c.v)&&!rec.has(c.v)&&dias(c)-90>21&&conta(c)>=D.lot[para].lo);const o=[];
-  while(o.length<2&&a.length){const m=Math.max(...a.map(conta)),b=a.filter(c=>m-conta(c)<=1).sort((x,y)=>(x.de??999)-(y.de??999))[0];o.push(b);a=a.filter(c=>c!==b)}return o};
+  while(o.length<2&&a.length){const m=Math.max(...a.map(conta)),b=a.filter(c=>m-conta(c)<=1).sort((x,y)=>desc(x)-desc(y)||(x.de??999)-(y.de??999))[0];o.push(b);a=a.filter(c=>c!==b)}return o};
  const R={'Lote 1':res('Lote 2','Lote 1'),'Lote 2':res('Lote 3','Lote 2')};
  const fila=p=>[...ordem(D.sug.filter(([v,to])=>to===p&&to<byV[v].l&&!byV[v].secou&&!foiFeita(v)).map(s=>s[0]),true).map(v=>({c:byV[v],f:1})),...R[p].map((c,i)=>({c,r:i+1}))];
  let lm='Lote 1',nv=0,verFila=false;const exDia=n=>{const x=new Date(C.data_iso+'T00:00:00');x.setDate(x.getDate()+n);return String(x.getDate()).padStart(2,'0')+'/'+String(x.getMonth()+1).padStart(2,'0')};
@@ -657,7 +659,7 @@ if(C.regra_sug>=3&&C.max){const pe=document.getElementById('pp');pe.closest('det
    const pt=l==='Primíparas'?[]:no(l).filter(vai3).sort((a,b)=>kd(a)-kd(b)||b.tot-a.tot), tr=()=>pend.filter(s=>L[s[0]]===l&&livre(byV[s[0]]));
    for(const c of pt)if(r=vai(c,'Lote 3','perto do parto'))return r;
    for(const s of tr())if(r=vai(byV[s[0]],s[1],'troca sugerida'))return r;
-   if(l==='Lote 2'&&vaga('Lote 1')){const a=no(l).filter(c=>!CF.has(c.v)&&kd(c)-90>21&&conta(c)>=lo1);if(a.length){const m=Math.max(...a.map(conta)),c=a.filter(x=>m-conta(x)<=1).sort((x,y)=>(x.de??999)-(y.de??999))[0];return vai(c,'Lote 1','reserva')}}
+   if(l==='Lote 2'&&vaga('Lote 1')){const a=no(l).filter(c=>!CF.has(c.v)&&kd(c)-90>21&&conta(c)>=lo1);if(a.length){const m=Math.max(...a.map(conta)),c=a.filter(x=>m-conta(x)<=1).sort((x,y)=>desc(x)-desc(y)||(x.de??999)-(y.de??999))[0];return vai(c,'Lote 1','reserva')}}
    for(const c of pt)if(r=vai(c,'Lote 3','perto do parto',1))return r;
    for(const s of tr())if(r=vai(byV[s[0]],s[1],'troca sugerida',1))return r;
    const a=no(l);if(!a.length)return null;const m=Math.min(...a.map(conta)),c=a.filter(x=>conta(x)-m<=1).sort((x,y)=>(y.de??0)-(x.de??0))[0],to=l==='Lote 1'?'Lote 2':l==='Lote 2'?'Lote 3':c.tot>=lo1?'Lote 1':c.tot<lo2?'Lote 3':'Lote 2';

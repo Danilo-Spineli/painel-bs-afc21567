@@ -8,12 +8,13 @@ Formato **maior.média.menor** (versionamento semântico), só para controle int
 
 O número `painel-vN` do `sw.js` é outra coisa: é o contador da cópia guardada no celular (sobe a cada mudança que o celular precisa baixar).
 
-**Versão atual: 2.17.0** (01/01/2027)
+**Versão atual: 2.17.1** (01/01/2027)
 
 Ideia para depois: o rebanho (bezerras, novilhas e famílias) para a fazenda toda.
 
 ## 2.0 · Rebanho do Danilo (23/12)
 O app nasceu como controle de leite e foi juntando Reprodução (1.1), Lactotropin (1.4), avisos (1.3 e 1.13) e linhagem (1.10). Com o rebanho, que pela primeira vez traz bezerras, partos e famílias, deixa de ser só de leite.
+- 2.17.1 · Logística: no empate para subir (até 1 L), a marcada para descarte perde a vez; só depois decide o DEL.
 - 2.17.0 · Rebanho, aba Animais: "Hoje" e "Previsão 2027", com cinco cenários de bezerras (perda de 10%, 15% ou 20%), panorama e partos por família.
 - 2.16.0 · Reprodução, Resumo: tocar no touro abre o resumo e as vacas gestantes dele, do parto mais próximo ao mais distante.
 - 2.15.0 · "Problema com carência" no lugar de "Deu mastite": vale para mastite ou qualquer remédio com carência. Botões de lote e de 1ª ou 2ª vaca desde o último controle; os passos mudam sozinhos.
