@@ -325,7 +325,7 @@ const qs=new URLSearchParams(location.search), escolhido=(qs.get('c')||'').repla
 let OFF=false;
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
 // Atualiza sozinho: ao abrir ou voltar para o app, vê se há versão nova; baixa tudo antes de recarregar, para internet lenta não devolver a tela velha. VERSAO = mesmo número do painel-vN do sw.js
-const VERSAO=80;
+const VERSAO=81;
 try{navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='versao?'&&e.ports[0])e.ports[0].postMessage(VERSAO)});navigator.serviceWorker.startMessages()}catch(e){}
 (()=>{let indo=false,ult=0;
  const ver=async()=>{if(indo||document.hidden||Date.now()-ult<20000)return;indo=true;ult=Date.now();
@@ -612,8 +612,8 @@ const DT=s=>{const[d,m,y]=s.split('/').map(Number);return new Date(y<100?2000+y:
 const KF='feitas-'+C.data_iso;let FE={m:'todas',v:[]};try{const x=JSON.parse(localStorage.getItem(KF));if(x&&x.m&&Array.isArray(x.v))FE=x}catch(e){}
 const foiFeita=v=>FE.m==='todas'||(FE.m==='algumas'&&FE.v.includes(v)), redesenha=[];
 let edFeitas=false;const SUGS=GR.filter(g=>!g.pp&&!g.perto).flatMap(g=>g.v);
-const htmlFeitas=()=>{const n=SUGS.filter(foiFeita).length;if(!edFeitas)return `<div class="linhaF"><span><b>Trocas feitas:</b> ${n===SUGS.length?'todas':n?`${n} de ${SUGS.length}`:'nenhuma'}</span><button type="button" class="bf" data-ed="1">Mudar</button></div>`;
- return `<div class="feitas"><span>Quais trocas sugeridas vocês já fizeram?</span>${[['todas','Todas'],['algumas','Algumas'],['nenhuma','Nenhuma']].map(([k,n])=>`<button type="button" data-m="${k}" aria-pressed="${FE.m===k}">${n}</button>`).join('')}${FE.m==='algumas'?`<div class="fq"><p class="note" style="margin:0 0 8px">Toque nas que foram feitas.</p>${GR.filter(g=>!g.pp&&!g.perto).map(g=>`<div style="font-weight:600">${g.n}</div><div class="fc">${g.v.map(v=>`<button type="button" data-fv="${v}" aria-pressed="${FE.v.includes(v)}">${FE.v.includes(v)?'✓ ':''}${v}</button>`).join('')}</div>`).join('')}</div>`:''}<button type="button" class="pronto" data-ed="0">Pronto</button></div>`};
+const htmlFeitas=()=>{const n=SUGS.filter(foiFeita).length;if(!edFeitas)return `<div class="linhaF"><span><b>Trocas sugeridas em ${C.at}</b><br>${n===SUGS.length?'Todas já foram feitas':n?`${n} de ${SUGS.length} já foram feitas`:'Nenhuma foi feita ainda'}</span><button type="button" class="bf" data-ed="1">Mudar</button></div>`;
+ return `<div class="feitas"><span>Quais trocas sugeridas em ${C.at} já foram feitas?</span>${[['todas','Todas'],['algumas','Algumas'],['nenhuma','Nenhuma']].map(([k,n])=>`<button type="button" data-m="${k}" aria-pressed="${FE.m===k}">${n}</button>`).join('')}${FE.m==='algumas'?`<div class="fq"><p class="note" style="margin:0 0 8px">Toque nas que foram feitas.</p>${GR.filter(g=>!g.pp&&!g.perto).map(g=>`<div style="font-weight:600">${g.n}</div><div class="fc">${g.v.map(v=>`<button type="button" data-fv="${v}" aria-pressed="${FE.v.includes(v)}">${FE.v.includes(v)?'✓ ':''}${v}</button>`).join('')}</div>`).join('')}</div>`:''}<button type="button" class="pronto" data-ed="0">Pronto</button></div>`};
 const cliqueFeitas=e=>{const b=e.target.closest('.feitas button,.linhaF button');if(!b)return false;if(b.dataset.ed){edFeitas=b.dataset.ed==='1';redesenha.forEach(f=>f());return true}if(b.dataset.m){FE.m=b.dataset.m;if(FE.m!=='algumas')edFeitas=false}else FE.v=FE.v.includes(b.dataset.fv)?FE.v.filter(x=>x!==b.dataset.fv):[...FE.v,b.dataset.fv];try{localStorage.setItem(KF,JSON.stringify(FE))}catch(x){}redesenha.forEach(f=>f());return true};
 // Reserva (Danilo, 29/12/2026): 2 vacas por lote, logo abaixo das sugeridas, para subir se sair vaca por mastite (vai para o L3) ou outro imprevisto. Mesmas regras de subir: fora quem está perto do parto ou ficaria 21 dias ou menos; até 1 L de diferença vai a de DEL menor
 if(C.regra_sug>=3&&C.max){
@@ -624,7 +624,7 @@ if(C.regra_sug>=3&&C.max){
  const fila=p=>[...ordem(D.sug.filter(([v,to])=>to===p&&to<byV[v].l&&!byV[v].secou&&!foiFeita(v)).map(s=>s[0]),true).map(v=>({c:byV[v],f:1})),...R[p].map((c,i)=>({c,r:i+1}))];
  let lm='Lote 1',verFila=false;
  const desenhaRes=()=>{const F={'Lote 1':fila('Lote 1'),'Lote 2':fila('Lote 2')},um=p=>F[p][0]&&F[p][0].c,o=F[lm];
-  const ps=['A vaca com mastite desce para o <b>Lote 3</b>.'],sobe=(c,p)=>ps.push(`A <b>${c.v}</b> sobe do ${c.l} para o <b>${p}</b>.`);
+  const ps=['A vaca com mastite desce para o <b>Lote 3</b>.'],sobe=(c,p)=>ps.push(`A <b>${c.v}</b> sobe do ${c.l} para o <b>${p.replace(' ',' ')}</b>.`);
   if(um(lm)){sobe(um(lm),lm);if(lm==='Lote 1'&&um(lm).l==='Lote 2'&&um('Lote 2'))sobe(um('Lote 2'),'Lote 2')}
   const outra=(p,n)=>F[p][1]?`<div>Se a ${F[p][0].c.v} não puder subir, vai a <b>${F[p][1].c.v}</b>.</div>`:'';
   const q=p=>`<div style="font-weight:700;margin-top:14px">Para o ${p}</div>`+(F[p].length?F[p].slice(0,4).map((x,i)=>TR(x.c.v,`<b>${fmt(x.c.tot,1)} L</b> <span class="note">${tDel(x.c)}</span>`,`${i+1}ª a subir ›`,`${x.f?'<b>Troca que faltou</b>':`${x.r}ª reserva`}, hoje no ${x.c.l}`)).join('')+(F[p].length>4?`<p class="note">E mais ${F[p].length-4} depois destas.</p>`:''):'<p class="note">Nenhuma vaca alcança a faixa agora.</p>');
