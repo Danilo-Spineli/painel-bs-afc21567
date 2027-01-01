@@ -311,7 +311,7 @@ details.read .body p{margin:0}
     <div id="pertoBox" hidden><div id="perto"></div><div class="note" style="margin-top:10px" id="pertoVem"></div></div>
     <div class="note" style="margin-top:8px" id="so05"></div>
     <details class="como"><summary>Entenda a conta e a ordem</summary><p class="note" id="sugRegra">Produção em <span class="dAnt"></span> e em <span class="dAt"></span> dentro da faixa de <span class="dAt"></span> do lote de destino.</p><p class="note" id="pertoRegra" hidden><b>Perto do parto:</b> até 90 dias para parir não sobe de lote. A tendência é o Lote 3; pode ficar no Lote 2 se passar do máximo da faixa do Lote 3 (<span id="pertoMax"></span> L), mas só até 20 dias antes de secar. Aí precisa ir para o Lote 3, ou já estar nele, para baixar o leite até secar. No último controle, até 35 L pode secar; de 35 a 40 L é risco (amarelo); acima de 40 L é risco maior (vermelho). A preferência é secar no Lote 3. Com ele cheio, quem dá até 35 L pode secar no Lote 2; quem dá mais ganha vaga extra ou troca a 10 dias de secar. Primíparas ficam no lote delas até 30 dias para secar.</p></details></div>
-  <div class="panel" id="reservaBox" hidden><h2>Deu mastite: o que fazer</h2><div id="reserva"></div></div>
+  <div class="panel" id="reservaBox" hidden><h2>Problema com carência</h2><p class="note" style="margin:4px 0 0">Mastite ou qualquer problema que exige remédio com carência.</p><div id="reserva"></div></div>
   <details class="panel dob"><summary>O que mudou de <span class="dConf"></span> para <span class="dAt"></span></summary><div class="stack" id="mud"></div>
     <p class="note" style="margin-top:8px" id="seg"></p></details>
   <details class="panel dob"><summary>Próximos partos</summary><p class="note">Vacas e novilhas com parto previsto nos próximos 60 dias (Prodap <span class="dRepro"></span>). Entram no pós-parto.</p><div class="kv" id="partos" style="margin-top:6px"></div></details>
@@ -325,7 +325,7 @@ const qs=new URLSearchParams(location.search), escolhido=(qs.get('c')||'').repla
 let OFF=false;
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
 // Atualiza sozinho: ao abrir ou voltar para o app, vê se há versão nova; baixa tudo antes de recarregar, para internet lenta não devolver a tela velha. VERSAO = mesmo número do painel-vN do sw.js
-const VERSAO=81;
+const VERSAO=82;
 try{navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='versao?'&&e.ports[0])e.ports[0].postMessage(VERSAO)});navigator.serviceWorker.startMessages()}catch(e){}
 (()=>{let indo=false,ult=0;
  const ver=async()=>{if(indo||document.hidden||Date.now()-ult<20000)return;indo=true;ult=Date.now();
@@ -622,20 +622,21 @@ if(C.regra_sug>=3&&C.max){
   while(o.length<2&&a.length){const m=Math.max(...a.map(conta)),b=a.filter(c=>m-conta(c)<=1).sort((x,y)=>(x.de??999)-(y.de??999))[0];o.push(b);a=a.filter(c=>c!==b)}return o};
  const R={'Lote 1':res('Lote 2','Lote 1'),'Lote 2':res('Lote 3','Lote 2')};
  const fila=p=>[...ordem(D.sug.filter(([v,to])=>to===p&&to<byV[v].l&&!byV[v].secou&&!foiFeita(v)).map(s=>s[0]),true).map(v=>({c:byV[v],f:1})),...R[p].map((c,i)=>({c,r:i+1}))];
- let lm='Lote 1',verFila=false;
- const desenhaRes=()=>{const F={'Lote 1':fila('Lote 1'),'Lote 2':fila('Lote 2')},um=p=>F[p][0]&&F[p][0].c,o=F[lm];
-  const ps=['A vaca com mastite desce para o <b>Lote 3</b>.'],sobe=(c,p)=>ps.push(`A <b>${c.v}</b> sobe do ${c.l} para o <b>${p.replace(' ',' ')}</b>.`);
+ let lm='Lote 1',nv=0,verFila=false;const exDia=n=>{const x=new Date(C.data_iso+'T00:00:00');x.setDate(x.getDate()+n);return String(x.getDate()).padStart(2,'0')+'/'+String(x.getMonth()+1).padStart(2,'0')};
+ const desenhaRes=()=>{const F={'Lote 1':fila('Lote 1'),'Lote 2':fila('Lote 2')},um=p=>F[p][nv]&&F[p][nv].c;
+  const ps=['A vaca com carência vai para o <b>Lote 3</b>.'],sobe=(c,p)=>ps.push(`A <b>${c.v}</b> sobe do ${c.l} para o <b>${p.replace(' ',' ')}</b>.`);
   if(um(lm)){sobe(um(lm),lm);if(lm==='Lote 1'&&um(lm).l==='Lote 2'&&um('Lote 2'))sobe(um('Lote 2'),'Lote 2')}
-  const outra=(p,n)=>F[p][1]?`<div>Se a ${F[p][0].c.v} não puder subir, vai a <b>${F[p][1].c.v}</b>.</div>`:'';
+  const usa=lm==='Lote 1'&&um(lm)&&um(lm).l==='Lote 2'?['Lote 1','Lote 2']:[lm];
+  const nota=usa.map(p=>!um(p)?`<div>Não há ${nv?'2ª vaca':'vaca'} na fila para o ${p}.</div>`:nv?`<div>Se a <b>${F[p][0].c.v}</b> ainda não subiu, vai ela no lugar da ${um(p).v}.</div>`:F[p][1]?`<div>Se a ${um(p).v} não puder subir, vai a <b>${F[p][1].c.v}</b>.</div>`:'').join('');
   const q=p=>`<div style="font-weight:700;margin-top:14px">Para o ${p}</div>`+(F[p].length?F[p].slice(0,4).map((x,i)=>TR(x.c.v,`<b>${fmt(x.c.tot,1)} L</b> <span class="note">${tDel(x.c)}</span>`,`${i+1}ª a subir ›`,`${x.f?'<b>Troca que faltou</b>':`${x.r}ª reserva`}, hoje no ${x.c.l}`)).join('')+(F[p].length>4?`<p class="note">E mais ${F[p].length-4} depois destas.</p>`:''):'<p class="note">Nenhuma vaca alcança a faixa agora.</p>');
-  document.getElementById('reserva').innerHTML=`<div class="seg2">${['Lote 1','Lote 2'].map(l=>`<button type="button" class="bf" data-lm="${l}" aria-pressed="${l===lm}">Vaca do ${l}</button>`).join('')}</div>`
-   +`<ol class="passos">${ps.map(x=>`<li>${x}</li>`).join('')}</ol>`
-   +`<div class="note">${um(lm)?outra(lm)+(ps.length===3?outra('Lote 2'):''):'Nenhuma vaca alcança a faixa para subir agora.'}${ps.length>1&&[lm,'Lote 2'].some(p=>um(p)&&um(p).l==='Lote 3')?'<div>Se a que sobe do Lote 3 está lá por mastite, conferir o prazo.</div>':''}</div>`
+  document.getElementById('reserva').innerHTML=`<div style="font-weight:600;margin-top:14px">A vaca com problema é do:</div><div class="seg2" style="margin-top:8px">${['Lote 1','Lote 2'].map(l=>`<button type="button" class="bf" data-lm="${l}" aria-pressed="${l===lm}">${l}</button>`).join('')}</div>`
+   +`<div style="font-weight:600;margin-top:14px">Desde o controle de ${C.at}, esta é:</div><div class="seg2" style="margin-top:8px">${['A 1ª vaca','A 2ª vaca'].map((n,i)=>`<button type="button" class="bf" data-nv="${i}" aria-pressed="${i===nv}">${n}</button>`).join('')}</div><ol class="passos" style="margin-top:4px">${ps.map(x=>`<li>${x}</li>`).join('')}</ol>`
+   +`<div class="note">${nota}${usa.some(p=>um(p)&&um(p).l==='Lote 3')?'<div>Antes de subir uma do Lote 3, conferir se o prazo do remédio dela já acabou.</div>':''}</div>`
    +htmlFeitas()
-   +(verFila?q('Lote 1')+q('Lote 2')+`<p class="note" style="margin-top:12px"><b>Saiu por outro motivo:</b> sobem as mesmas vacas e sobra uma vaga no Lote 3.</p>`+(CF.size?`<p class="note"><b>A confirmar com o veterinário:</b> ${[...CF].join(', ')}. Fora da fila até a resposta.</p>`:''):'')
+   +(verFila?`<div class="espera" style="margin-top:14px"><b>A fila vale do controle de ${C.at} até o próximo</b><div class="fl"><b>1ª vaca</b> (exemplo: dia ${exDia(2)})<br>Sobe a 1ª da fila.</div><div class="fl"><b>2ª vaca</b> (exemplo: dia ${exDia(11)})<br>Sobe a 2ª da fila, porque a 1ª já subiu.</div><div class="fl"><b>Próximo controle</b>${C.prox?` (por volta de ${C.prox})`:''}<br>Saem novas recomendações e a fila recomeça.</div><div class="fl">Vaca do Lote 1 usa as duas filas. Vaca do Lote 2 usa só a fila para o Lote 2.</div></div>`+q('Lote 1')+q('Lote 2')+`<p class="note" style="margin-top:12px"><b>Saiu do lote sem ir para o 3:</b> sobem as mesmas vacas e sobra uma vaga no Lote 3.</p>`+(CF.size?`<p class="note"><b>A confirmar com o veterinário:</b> ${[...CF].join(', ')}. Fora da fila até a resposta.</p>`:''):'')
    +`<button type="button" class="mais" data-fila="1">${verFila?'Ver menos':'Ver a fila completa'}</button>`};
  redesenha.push(desenhaRes);desenhaRes();document.getElementById('reservaBox').hidden=false;
- document.getElementById('reserva').onclick=e=>{if(cliqueFeitas(e))return;const z=e.target.closest('[data-lm],[data-fila]');if(z){if(z.dataset.lm)lm=z.dataset.lm;else verFila=!verFila;desenhaRes();return}const b=e.target.closest('.tr');if(b)openCow(b.dataset.v)}}
+ document.getElementById('reserva').onclick=e=>{if(cliqueFeitas(e))return;const z=e.target.closest('[data-lm],[data-nv],[data-fila]');if(z){if(z.dataset.lm)lm=z.dataset.lm;else if(z.dataset.nv)nv=+z.dataset.nv;else verFila=!verFila;desenhaRes();return}const b=e.target.closest('.tr');if(b)openCow(b.dataset.v)}}
 // Pós-parto: só sai alguém quando falta vaga para vaca parida (Danilo, 29/12/2026). Ordem: DEL mais alto; sem DEL na folha, vale a data prevista do parto no Prodap (cfg.prev_parto)
 const DIAC=new Date(C.data_iso+'T00:00:00');
 const delPP=c=>c.de??((C.prev_parto||{})[c.v]?Math.round((DIAC-DT(C.prev_parto[c.v]))/864e5):null);
