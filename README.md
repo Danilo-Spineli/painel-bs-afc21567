@@ -59,6 +59,11 @@ Site estático (GitHub Pages) instalado como app no celular.
 - Não aparece em Lotes, Prioridades, Logística, gráficos e Lactotropin.
 - Linhagem (`linhagem.js` + `linhagem.json`): `{brinco:[mãe, 1 = na fazenda / 0 = saiu, nome opcional]}`, da mesma planilha (todas as linhas, inclusive "Saiu"). Atualizar junto com `minhas.json`. Só lado materno.
 
+- Previsão do ano (Danilo, 01/01/2027): `rebanho.json` > `prev`. `partos` = `[brinco, parto previsto, touro, doses, 1 se novilha]`, lista congelada: quem pare sai das gestantes do Prodap, mas fica aqui. `n` = tamanho do rebanho na data da base.
+  - **Pariu:** pôr em `prev.res` `"brinco": {"r":"F"|"M"|"P", "d":"dd/mm/aaaa", "b":"brinco da bezerra"}` (F fêmea, M macho, P perda; `d` e `b` opcionais), além de `cria`/`nasc` e `minhas.json` como sempre.
+  - **Prenhez nova confirmada com parto no ano** (625, 716, 728 e 838 estavam sem confirmar): acrescentar em `partos`.
+  - Chance de fêmea: 50%; novilha com menos de 3 doses, 90% (sexado, regra dele, a confirmar com o Renner). Nada de venda ou dinheiro nesta tela.
+
 ## Avisos no celular (regras do Danilo)
 - Horários: 6h Lactotropin do dia (`modo=lacto`); 7h secagem e parto previsto do dia (`normal`); 12h vésperas de secagem e de Lactotropin (`vespera`). Um aviso por assunto. Sem nada no dia, não envia.
 - Quem chama na hora: Apps Script da planilha `Lactotropin_Marcacoes` (`avisoDas6`, `avisoDas7`, `avisoDas12`), 15 a 45 min antes, com `origem=relogio` e `esperar=hh:mm`; `avisar.js` espera dar a hora. O `schedule` do `avisos.yml` (6h30, 7h30, 12h30) é reserva: só envia se a planilha disser que o relógio não mandou.
